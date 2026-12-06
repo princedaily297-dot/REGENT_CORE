@@ -437,14 +437,14 @@
         <div class="orbit-core">C8</div>
       </div>
       <div class="hero-title">C8 CORE</div>
-      <p class="desc">Enter admin key to continue.</p>
+      <p class="desc">Enter access key to continue.</p>
 
       <div>
-        <label for="gateKeyInput">Admin Key</label>
+        <label for="gateKeyInput">Access Key</label>
         <input
           id="gateKeyInput"
-          type="password"
-          placeholder="Admin key"
+          type="text"
+          placeholder="Enter access key"
           autocomplete="off"
         />
       </div>
@@ -476,7 +476,7 @@
 
       <div class="top-bar">
         <span id="statusLed" class="led"></span>
-        <span id="statusText">Checking...</span>
+        <span id="statusText">Ready</span>
         <button id="syncBtn" class="pill-btn" type="button">Sync</button>
         <button id="otherToolsBtn" class="pill-btn accent" type="button">Other Tools</button>
         <button id="lockBtn" class="pill-btn" type="button">Lock</button>
@@ -595,10 +595,10 @@
 
   <script src="rool.cms.js"></script>
   <script>
+    const ACCESS_KEY = "REGENT105";
     let adminKey = "";
     let activeCode = "";
     let resolvedGroup = null;
-    let isUnlocking = false;
 
     const gateScreen = document.getElementById("gateScreen");
     const gateKeyInput = document.getElementById("gateKeyInput");
@@ -651,56 +651,29 @@
       }
     }
 
-    async function unlockDashboard() {
-      if (isUnlocking) return;
+    function unlockDashboard() {
       const candidate = gateKeyInput.value.trim();
 
-      if (!candidate) {
-        gateMsg.textContent = "Access denied: enter admin key.";
+      if (candidate !== ACCESS_KEY) {
+        gateMsg.textContent = "Access denied";
+        gateKeyInput.focus();
         return;
       }
 
-      isUnlocking = true;
-      unlockBtn.disabled = true;
-      unlockBtn.textContent = "Checking...";
+      adminKey = candidate;
       gateMsg.textContent = "";
-
-      try {
-        const res = await fetchWithTimeout("/api/status", {
-          headers: { "x-api-key": candidate }
-        });
-
-        let data = {};
-        try {
-          data = await res.json();
-        } catch {
-          data = {};
-        }
-
-        if (res.status === 401 || !res.ok) {
-          gateMsg.textContent = data.message || "Access denied: invalid admin key.";
-          return;
-        }
-
-        adminKey = candidate;
-        gateMsg.textContent = "";
-        gateScreen.classList.add("hidden");
-        mainShell.classList.remove("locked");
-        applyStatus(data);
-      } catch (err) {
-        gateMsg.textContent = err?.name === "AbortError"
-          ? "Request timed out. Server may be waking up—try again."
-          : "Access denied: server error.";
-      } finally {
-        isUnlocking = false;
-        unlockBtn.disabled = false;
-        unlockBtn.textContent = "Unlock";
-      }
+      gateScreen.classList.add("hidden");
+      mainShell.classList.remove("locked");
+      notify("Unlocked");
+      refreshStatus();
     }
 
     unlockBtn.addEventListener("click", unlockDashboard);
     gateKeyInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") unlockDashboard();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        unlockDashboard();
+      }
     });
 
     document.getElementById("lockBtn").addEventListener("click", () => {
@@ -723,16 +696,28 @@
       if (e.target === toolsModal) toolsModal.classList.remove("open");
     });
 
+    function getSessionCount(data) {
+      const raw = data?.sessions ?? data?.sessionCount ?? data?.activeSessions;
+      const num = Number(raw);
+      if (!Number.isNaN(num) && num >= 0) return num;
+      return data?.connected ? 1 : 0;
+    }
+
     function applyStatus(data) {
-      const live = Boolean(data.connected);
+      const live = Boolean(data && data.connected);
+      const count = getSessionCount(data);
       statusLed.className = "led " + (live ? "live" : "down");
-      statusText.textContent = live ? "Connected" : "Disconnected";
 
       if (live) {
-        pairBox.innerHTML = '<div class="ok">Connected.</div>';
-      } else if (data.pairingCode && !activeCode) {
-        activeCode = data.pairingCode;
-        pairBox.innerHTML = `<div class="muted">Code:</div><div class="code-out">${esc(activeCode)}</div>`;
+        const label = `${count} ${count === 1 ? "session" : "sessions"} connected`;
+        statusText.textContent = label;
+        pairBox.innerHTML = `<div class="ok">${esc(label)}.</div>`;
+      } else {
+        statusText.textContent = "Disconnected";
+        if (data && data.pairingCode && !activeCode) {
+          activeCode = data.pairingCode;
+          pairBox.innerHTML = `<div class="muted">Code:</div><div class="code-out">${esc(activeCode)}</div>`;
+        }
       }
     }
 
@@ -740,8 +725,9 @@
       if (!adminKey) return;
       try {
         const res = await fetchWithTimeout("/api/status", { headers: headers() });
-        if (res.status === 401) {
-          document.getElementById("lockBtn").click();
+        if (!res.ok) {
+          statusLed.className = "led down";
+          statusText.textContent = "Disconnected";
           return;
         }
         const data = await res.json();
@@ -757,4 +743,11 @@
       notify("Synced");
     });
 
- 
+    document.getElementById("pairBtn").addEventListener("click", async () => {
+      const phone = document.getElementById("phoneInput").value.replace(/\D/g, "");
+      if (phone.length < 8 || phone.length > 15) {
+        pairBox.innerHTML = '<span class="err">Enter valid number with country code.</span>';
+        return;
+      }
+
+      pairBox.inn
