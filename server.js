@@ -2,340 +2,212 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const pino = require("pino");
-const blank = require("./blank");
+const {
+    default: makeWASocket,
+    useMultiFileAuthState,
+    DisconnectReason,
+    fetchLatestBaileysVersion,
+    delay
+} = require("@whiskeysockets/baileys");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const ADMIN_KEY = process.env.ADMIN_KEY;
-const AUTH_DIR = path.resolve(process.env.AUTH_DIR || "./auth_info");
+const AUTH_DIR = path.join(__dirname, "auth_session");
+const DASHBOARD_KEY = process.env.DASHBOARD_KEY || "";
 
-if (!ADMIN_KEY) {
-    throw new Error("ADMIN_KEY environment variable is required.");
-}
-
-app.use(express.json({ limit: "10kb" }));
-app.use(express.static(__dirname));
-
-const logger = pino({ level: "warn" });
+app.use(express.json());
 
 let sock = null;
-let authState = null;
 let connected = false;
-let connecting = false;
 let pairingCode = null;
-let pairingInProgress = false;
-let loggedOut = false;
-let lastPairRequest = 0;
-let lastSend = 0;
-let lastOperation = null;
-let connectionError = null;
-let reconnectTimer = null;
-
-// Pending pairing hook triggered strictly on Baileys `qr` event
-let pendingPairPhone = null;
-let pendingPairResolve = null;
-let pendingPairReject = null;
-
-function clearReconnectTimer() {
-    if (reconnectTimer) {
-        clearTimeout(reconnectTimer);
-        reconnectTimer = null;
-    }
-}
-
-function rejectPendingPair(reason) {
-    if (pendingPairReject) {
-        const reject = pendingPairReject;
-        pendingPairPhone = null;
-        pendingPairResolve = null;
-        pendingPairReject = null;
-        reject(new Error(reason));
-    }
-}
-
-async function connectWhatsApp() {
-    if (connecting || connected) return sock;
-
-    clearReconnectTimer();
-    connecting = true;
-    connectionError = null;
-
-    try {
-        const {
-            default: makeWASocket,
-            useMultiFileAuthState,
-            makeCacheableSignalKeyStore,
-            fetchLatestBaileysVersion,
-            DisconnectReason,
-            Browsers
-        } = await import("@whiskeysockets/baileys");
-
-        fs.mkdirSync(AUTH_DIR, { recursive: true });
-
-        const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
-        const { version } = await fetchLatestBaileysVersion();
-
-        authState = state;
-
-        const newSock = makeWASocket({
-            version,
-            auth: {
-                creds: state.creds,
-                keys: makeCacheableSignalKeyStore(state.keys, logger)
-            },
-            logger,
-            // Canonical browser tuple required so WhatsApp does not reject pairing code
-            browser: Browsers.ubuntu("Chrome"),
-            markOnlineOnConnect: false,
-            syncFullHistory: false
-        });
-
-        sock = newSock;
-
-        newSock.ev.on("creds.update", saveCreds);
-
-        newSock.ev.on("connection.update", async update => {
-            if (sock !== newSock) return;
-
-            const { connection, lastDisconnect, qr } = update;
-
-            // Trigger requestPairingCode ONLY when `qr` arrives and device isn't registered
-            if (qr && pendingPairPhone && !newSock.authState?.creds?.registered) {
-                const phoneToPair = pendingPairPhone;
-                const resolve = pendingPairResolve;
-                const reject = pendingPairReject;
-
-                pendingPairPhone = null;
-                pendingPairResolve = null;
-                pendingPairReject = null;
-
-                try {
-                    const rawCode = await newSock.requestPairingCode(phoneToPair);
-                    const formattedCode = String(rawCode || "").trim();
-
-                    if (!formattedCode) {
-                        throw new Error("Empty pairing code returned by WhatsApp.");
-                    }
-
-                    pairingCode = formattedCode;
-                    if (resolve) resolve(formattedCode);
-                } catch (err) {
-                    if (reject) reject(err);
-                }
-            }
-
-            if (connection === "open") {
-                connected = true;
-                connecting = false;
-                loggedOut = false;
-                pairingCode = null;
-                connectionError = null;
-                rejectPendingPair("WhatsApp already connected.");
-
-                console.log("REGENT WhatsApp connected.");
-            }
-
-            if (connection === "close") {
-                connected = false;
-                connecting = false;
-
-                const statusCode = lastDisconnect?.error?.output?.statusCode;
-
-                if (statusCode === DisconnectReason.loggedOut) {
-                    loggedOut = true;
-                    pairingCode = null;
-                    connectionError = "Session logged out.";
-                    rejectPendingPair("Session logged out.");
-
-                    fs.rmSync(AUTH_DIR, {
-                        recursive: true,
-                        force: true
-                    });
-
-                    authState = null;
-                    sock = null;
-
-                    console.log("REGENT session logged out. Pair again.");
-                } else if (statusCode === DisconnectReason.restartRequired) {
-                    // WhatsApp sends 515 right after you enter the pairing code on your phone
-                    sock = null;
-                    connectionError = null;
-                    console.log("REGENT stream restart required (515). Reconnecting immediately...");
-
-                    connectWhatsApp().catch(() => {});
-                } else {
-                    sock = null;
-                    pairingCode = null;
-                    connectionError = statusCode
-                        ? `Connection closed (code ${statusCode}).`
-                        : "Connection closed.";
-                    rejectPendingPair(connectionError);
-
-                    console.log("REGENT connection closed:", connectionError);
-
-                    reconnectTimer = setTimeout(() => {
-                        connectWhatsApp().catch(() => {});
-                    }, 3000);
-                }
-            }
-        });
-
-        return newSock;
-    } catch (error) {
-        connecting = false;
-        connected = false;
-        sock = null;
-        connectionError = "Connection initialization failed.";
-        rejectPendingPair(error.message || connectionError);
-
-        console.error("REGENT error:", error.message);
-
-        reconnectTimer = setTimeout(() => {
-            connectWhatsApp().catch(() => {});
-        }, 10000);
-
-        throw error;
-    }
-}
+let lastError = null;
+let isConnecting = false;
 
 function authenticate(req, res, next) {
-    if (req.headers["x-admin-key"] !== ADMIN_KEY) {
+    if (!DASHBOARD_KEY) return next();
+
+    const provided =
+        req.headers["x-api-key"] ||
+        req.headers["authorization"]?.replace(/^Bearer\s+/i, "") ||
+        req.body?.apiKey ||
+        req.query?.apiKey;
+
+    if (provided !== DASHBOARD_KEY) {
         return res.status(401).json({
             success: false,
             message: "Unauthorized."
         });
     }
-
-    next();
+    return next();
 }
 
+function extractInviteCode(input) {
+    if (typeof input !== "string") return "";
+    const trimmed = input.trim();
+    if (!trimmed) return "";
+
+    const match = trimmed.match(/chat\.whatsapp\.com\/([A-Za-z0-9_-]+)/i);
+    if (match && match[1]) return match[1];
+
+    // Allow raw invite code if user pasted only the code
+    if (/^[A-Za-z0-9_-]{12,40}$/.test(trimmed)) {
+        return trimmed;
+    }
+
+    return "";
+}
+
+function normalizeTarget(rawTarget) {
+    if (typeof rawTarget !== "string") return "";
+    const cleaned = rawTarget.trim().replace(/[^\d@a-zA-Z._-]/g, "");
+    if (!cleaned) return "";
+
+    if (/^\d{8,15}$/.test(cleaned)) {
+        return `${cleaned}@s.whatsapp.net`;
+    }
+    return cleaned;
+}
+
+function isValidRecipient(jid) {
+    return (
+        typeof jid === "string" &&
+        (jid.endsWith("@g.us") || jid.endsWith("@s.whatsapp.net") || jid.endsWith("@lid"))
+    );
+}
+
+async function startWhatsApp() {
+    if (isConnecting) return;
+    isConnecting = true;
+    lastError = null;
+
+    try {
+        if (!fs.existsSync(AUTH_DIR)) {
+            fs.mkdirSync(AUTH_DIR, { recursive: true });
+        }
+
+        const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+        const { version } = await fetchLatestBaileysVersion();
+
+        sock = makeWASocket({
+            version,
+            logger: pino({ level: "silent" }),
+            auth: state,
+            printQRInTerminal: false,
+            browser: ["C8_CORE", "Chrome", "120.0.0"]
+        });
+
+        sock.ev.on("creds.update", saveCreds);
+
+        sock.ev.on("connection.update", async (update) => {
+            const { connection, lastDisconnect } = update;
+
+            if (connection === "open") {
+                connected = true;
+                pairingCode = null;
+                lastError = null;
+                console.log("C8_CORE WhatsApp connected.");
+            } else if (connection === "close") {
+                connected = false;
+                const statusCode = lastDisconnect?.error?.output?.statusCode;
+                const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
+
+                console.log("C8_CORE connection closed. Code:", statusCode);
+
+                if (statusCode === DisconnectReason.loggedOut) {
+                    lastError = "Logged out from WhatsApp. Pair again.";
+                    fs.rmSync(AUTH_DIR, { recursive: true, force: true });
+                } else {
+                    lastError = lastDisconnect?.error?.message || "Connection closed.";
+                }
+
+                sock = null;
+                if (shouldReconnect) {
+                    await delay(3000);
+                    isConnecting = false;
+                    startWhatsApp();
+                    return;
+                }
+            }
+        });
+    } catch (err) {
+        lastError = err?.message || "Failed to initialize WhatsApp socket.";
+        console.error("startWhatsApp error:", err);
+    } finally {
+        isConnecting = false;
+    }
+}
+
+// Serve C8_CORE dashboard
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// Session status
 app.get("/api/status", authenticate, (req, res) => {
     res.json({
         success: true,
-        brand: "REGENT",
         connected,
-        connecting,
         pairingCode,
-        pairingInProgress,
-        loggedOut,
-        connectionError,
-        lastOperation
+        error: lastError,
+        user: sock?.user || null
     });
 });
 
+// Request 8-digit phone pairing code
 app.post("/api/pair", authenticate, async (req, res) => {
-    const phone = String(req.body?.phone || "").replace(/\D/g, "");
+    const rawPhone = typeof req.body?.phone === "string" ? req.body.phone : "";
+    const phoneNumber = rawPhone.replace(/\D/g, "");
 
-    if (!/^[1-9][0-9]{7,14}$/.test(phone)) {
+    if (phoneNumber.length < 8 || phoneNumber.length > 15) {
         return res.status(400).json({
             success: false,
-            message: "Enter country code and phone number, digits only (no + or spaces)."
+            message: "Enter a valid phone number with country code (digits only)."
         });
     }
 
-    if (connected) {
-        return res.status(400).json({
-            success: false,
+    if (connected && sock?.user) {
+        return res.json({
+            success: true,
+            alreadyConnected: true,
             message: "WhatsApp is already connected."
         });
     }
 
-    if (pairingInProgress) {
-        return res.status(409).json({
-            success: false,
-            message: "A pairing request is already running."
-        });
-    }
-
-    if (Date.now() - lastPairRequest < 30000) {
-        return res.status(429).json({
-            success: false,
-            message: "Wait 30 seconds before requesting another code."
-        });
-    }
-
-    if (authState?.creds?.registered && !loggedOut) {
-        return res.status(409).json({
-            success: false,
-            message: "An existing session is registered. Log it out from Linked Devices first."
-        });
-    }
-
-    pairingInProgress = true;
-
     try {
-        clearReconnectTimer();
-        rejectPendingPair("Starting a fresh pairing request.");
-
-        // Close any half-open socket and wipe stale unregistered auth files
-        if (sock) {
-            try {
-                sock.end(new Error("Restarting socket for fresh pairing"));
-            } catch (_) {}
-            sock = null;
+        if (!sock) {
+            await startWhatsApp();
+            await delay(1500);
         }
 
-        connecting = false;
-        connected = false;
-        pairingCode = null;
-        loggedOut = false;
+        if (!sock || typeof sock.requestPairingCode !== "function") {
+            return res.status(503).json({
+                success: false,
+                message: "Socket not ready for pairing code yet. Try again in a moment."
+            });
+        }
 
-        fs.rmSync(AUTH_DIR, {
-            recursive: true,
-            force: true
-        });
-        authState = null;
-
-        const codePromise = new Promise((resolve, reject) => {
-            const timeout = setTimeout(() => {
-                if (pendingPairReject === wrappedReject) {
-                    pendingPairPhone = null;
-                    pendingPairResolve = null;
-                    pendingPairReject = null;
-                    reject(new Error("Timed out waiting for WhatsApp pairing handshake."));
-                }
-            }, 20000);
-
-            const wrappedResolve = code => {
-                clearTimeout(timeout);
-                resolve(code);
-            };
-
-            const wrappedReject = err => {
-                clearTimeout(timeout);
-                reject(err);
-            };
-
-            pendingPairPhone = phone;
-            pendingPairResolve = wrappedResolve;
-            pendingPairReject = wrappedReject;
-        });
-
-        await connectWhatsApp();
-        const code = await codePromise;
-
-        lastPairRequest = Date.now();
+        const code = await sock.requestPairingCode(phoneNumber);
+        pairingCode = code;
+        lastError = null;
 
         return res.json({
             success: true,
-            brand: "REGENT",
-            pairingCode: code,
-            message: "Enter this code immediately in Linked Devices on your WhatsApp."
+            code,
+            message: "Pairing code generated."
         });
     } catch (error) {
-        console.error("Pairing error:", error.message);
-
+        lastError = error?.message || "Pairing failed.";
+        console.error("Pairing error:", error);
         return res.status(500).json({
             success: false,
-            message: error.message || "Pairing failed. Check server logs and try again."
+            message: lastError
         });
-    } finally {
-        pairingInProgress = false;
     }
 });
 
-app.post("/api/send", authenticate, async (req, res) => {
-    const { target, message } = req.body || {};
+// Resolve WhatsApp group invite link to group name & @g.us JID
+app.post("/api/lookup-group", authenticate, async (req, res) => {
+    const link = req.body?.link;
 
     if (!connected || !sock) {
         return res.status(503).json({
@@ -344,89 +216,80 @@ app.post("/api/send", authenticate, async (req, res) => {
         });
     }
 
-    if (
-        typeof target !== "string" ||
-        (!target.endsWith("@g.us") &&
-         !target.endsWith("@s.whatsapp.net"))
-    ) {
+    const code = extractInviteCode(link);
+    if (!code) {
         return res.status(400).json({
             success: false,
-            message: "Invalid WhatsApp target."
+            message: "Paste a valid WhatsApp group invite link (https://chat.whatsapp.com/...)."
         });
     }
-
-    if (
-        typeof message !== "string" ||
-        !message.trim() ||
-        message.length > 2000
-    ) {
-        return res.status(400).json({
-            success: false,
-            message: "Message must contain 1-2000 characters."
-        });
-    }
-
-    if (Date.now() - lastSend < 5000) {
-        return res.status(429).json({
-            success: false,
-            message: "Please wait five seconds between messages."
-        });
-    }
-
-    lastSend = Date.now();
-    const start = Date.now();
 
     try {
-        const result = await blank(sock, target, message);
-        const latency = Date.now() - start;
-
-        lastOperation = {
-            status: result.status ? "Accepted" : "Failed",
-            target,
-            latency,
-            time: new Date().toISOString(),
-            messageId: result.messageId || null
-        };
-
-        return res.status(result.status ? 200 : 400).json({
-            success: result.status,
-            message: result.message,
-            messageId: result.messageId || null,
-            latency,
-            time: lastOperation.time
+        const info = await sock.groupGetInviteInfo(code);
+        return res.json({
+            success: true,
+            jid: info?.id || "",
+            name: info?.subject || "Unknown Group",
+            size: info?.size ?? null
         });
     } catch (error) {
-        console.error("Send error:", error.message);
-
-        return res.status(500).json({
+        console.error("Group lookup error:", error?.message || error);
+        return res.status(400).json({
             success: false,
-            message: "Message could not be sent."
+            message: error?.message || "Could not resolve group from invite link."
         });
     }
 });
 
-// Website fallback.
-app.use((req, res, next) => {
-    if (req.method !== "GET" || req.path.startsWith("/api/")) {
-        return next();
+// Send standard message directly via Baileys socket
+app.post("/api/send", authenticate, async (req, res) => {
+    const target = normalizeTarget(req.body?.target);
+    const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+
+    if (!connected || !sock) {
+        return res.status(503).json({
+            success: false,
+            message: "WhatsApp is not connected."
+        });
     }
 
-    res.sendFile(path.join(__dirname, "index.html"));
-});
-
-app.use((req, res) => {
-    res.status(404).json({
-        success: false,
-        message: "Route not found."
-    });
-});
-
-app.listen(PORT, "0.0.0.0", () => {
-    console.log("REGENT / Blank OS running on port " + PORT);
-
-    // Only auto-connect on boot if a saved session folder already exists
-    if (fs.existsSync(path.join(AUTH_DIR, "creds.json"))) {
-        connectWhatsApp().catch(() => {});
+    if (!isValidRecipient(target)) {
+        return res.status(400).json({
+            success: false,
+            message: "Target must be a valid @g.us group JID, @s.whatsapp.net JID, or phone number."
+        });
     }
+
+    if (!message || message.length > 2000) {
+        return res.status(400).json({
+            success: false,
+            message: "Message must be between 1 and 2000 characters."
+        });
+    }
+
+    const start = Date.now();
+    try {
+        const sent = await sock.sendMessage(target, { text: message });
+        const latency = Date.now() - start;
+
+        return res.json({
+            success: true,
+            message: "Message sent.",
+            target,
+            messageId: sent?.key?.id || null,
+            latency
+        });
+    } catch (error) {
+        console.error("Send error:", error?.message || error);
+        return res.status(500).json({
+            success: false,
+            message: error?.message || "Failed to send message."
+        });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`C8_CORE server listening on port ${PORT}`);
+    startWhatsApp();
 });
             
