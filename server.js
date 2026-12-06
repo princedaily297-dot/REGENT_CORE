@@ -148,7 +148,6 @@ async function initSocket(resetAuth = false) {
             }
         });
 
-        // Give the socket a moment to initialize before returning
         await delay(1200);
         return sock;
     } catch (err) {
@@ -194,7 +193,6 @@ app.post("/api/pair", authenticate, async (req, res) => {
     }
 
     try {
-        // Fresh socket for pairing avoids stale closed sockets
         const activeSock = await initSocket(true);
 
         if (!activeSock || typeof activeSock.requestPairingCode !== "function") {
@@ -325,4 +323,3 @@ app.listen(PORT, () => {
     console.log(`C8 CORE server listening on port ${PORT}`);
     initSocket(false);
 });
-    
