@@ -8,7 +8,7 @@ const blank = require("./blank");
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_KEY = process.env.ADMIN_KEY;
-const AUTH_DIR = process.env.AUTH_DIR || "./auth_info";
+const AUTH_DIR = path.resolve(process.env.AUTH_DIR || "./auth_info");
 
 if (!ADMIN_KEY) {
     throw new Error("ADMIN_KEY environment variable is required.");
@@ -24,14 +24,20 @@ let authState = null;
 let connected = false;
 let connecting = false;
 let pairingCode = null;
+let pairingInProgress = false;
+let loggedOut = false;
 let lastPairRequest = 0;
 let lastSend = 0;
 let lastOperation = null;
+let connectionError = null;
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function connectWhatsApp() {
-    if (connecting || connected) return;
+    if (connecting || connected) return sock;
 
     connecting = true;
+    connectionError = null;
 
     try {
         const {
@@ -47,48 +53,81 @@ async function connectWhatsApp() {
 
         authState = state;
 
-        sock = makeWASocket({
+        const newSock = makeWASocket({
             auth: state,
             logger,
-            browser: ["Blank OS", "Chrome", "1.0.0"],
+            browser: ["REGENT", "Chrome", "1.0.0"],
             markOnlineOnConnect: false,
             syncFullHistory: false
         });
 
-        sock.ev.on("creds.update", saveCreds);
+        sock = newSock;
 
-        sock.ev.on("connection.update", (update) => {
+        newSock.ev.on("creds.update", saveCreds);
+
+        newSock.ev.on("connection.update", async update => {
             const { connection, lastDisconnect } = update;
 
             if (connection === "open") {
                 connected = true;
                 connecting = false;
+                loggedOut = false;
                 pairingCode = null;
-                console.log("WhatsApp connected.");
+                connectionError = null;
+
+                console.log("REGENT WhatsApp connected.");
             }
 
             if (connection === "close") {
                 connected = false;
                 connecting = false;
                 pairingCode = null;
-                sock = null;
 
                 const code =
                     lastDisconnect?.error?.output?.statusCode;
 
-                if (code !== DisconnectReason.loggedOut) {
-                    setTimeout(connectWhatsApp, 5000);
+                if (code === DisconnectReason.loggedOut) {
+                    loggedOut = true;
+                    connectionError = "Session logged out.";
+
+                    // Remove only this app's invalid session.
+                    fs.rmSync(AUTH_DIR, {
+                        recursive: true,
+                        force: true
+                    });
+
+                    authState = null;
+                    sock = null;
+
+                    console.log("REGENT session logged out. Pair again.");
                 } else {
-                    console.log("WhatsApp logged out.");
+                    sock = null;
+                    connectionError = "Connection closed.";
+
+                    console.log("REGENT connection closed.");
+
+                    setTimeout(() => {
+                        connectWhatsApp().catch(() => {});
+                    }, 5000);
                 }
             }
         });
 
+        return newSock;
+
     } catch (error) {
         connecting = false;
         connected = false;
-        console.error("WhatsApp error:", error.message);
-        setTimeout(connectWhatsApp, 10000);
+        sock = null;
+
+        connectionError = "Connection initialization failed.";
+        console.error("REGENT error:", error.message);
+
+        setTimeout(() => {
+            connectWhatsApp().catch(() => {});
+        }, 10000);
+
+        throw error;
     }
 }
 
@@ -106,20 +145,24 @@ function authenticate(req, res, next) {
 app.get("/api/status", authenticate, (req, res) => {
     res.json({
         success: true,
+        brand: "REGENT",
         connected,
         connecting,
         pairingCode,
+        pairingInProgress,
+        loggedOut,
+        connectionError,
         lastOperation
     });
 });
 
 app.post("/api/pair", authenticate, async (req, res) => {
-    const phone = String(req.body?.phone || "");
+    const phone = String(req.body?.phone || "").replace(/\D/g, "");
 
     if (!/^[1-9][0-9]{7,14}$/.test(phone)) {
         return res.status(400).json({
             success: false,
-            message: "Enter a valid number with country code, digits only."
+            message: "Enter country code and phone number, digits only."
         });
     }
 
@@ -130,17 +173,10 @@ app.post("/api/pair", authenticate, async (req, res) => {
         });
     }
 
-    if (authState?.creds?.registered) {
+    if (pairingInProgress) {
         return res.status(409).json({
             success: false,
-            message: "An existing WhatsApp session is registered. Log out that session before pairing another account."
-        });
-    }
-
-    if (!sock || !sock.requestPairingCode) {
-        return res.status(503).json({
-            success: false,
-            message: "WhatsApp is still starting. Try again shortly."
+            message: "A pairing request is already running."
         });
     }
 
@@ -151,24 +187,66 @@ app.post("/api/pair", authenticate, async (req, res) => {
         });
     }
 
+    if (authState?.creds?.registered && !loggedOut) {
+        return res.status(409).json({
+            success: false,
+            message: "An existing session is registered. Log it out from Linked Devices first."
+        });
+    }
+
+    pairingInProgress = true;
     lastPairRequest = Date.now();
 
     try {
-        const code = await sock.requestPairingCode(phone);
+        if (loggedOut) {
+            fs.rmSync(AUTH_DIR, {
+                recursive: true,
+                force: true
+            });
+
+            authState = null;
+            sock = null;
+            loggedOut = false;
+        }
+
+        if (!sock) {
+            await connectWhatsApp();
+        }
+
+        const currentSock = sock;
+
+        if (!currentSock || !currentSock.requestPairingCode) {
+            throw new Error("WhatsApp socket is unavailable.");
+        }
+
+        // Allow the WhatsApp connection to initialize.
+        await sleep(3000);
+
+        if (sock !== currentSock || connected) {
+            throw new Error("Connection changed. Please try again.");
+        }
+
+        const code = await currentSock.requestPairingCode(phone);
 
         pairingCode = code;
 
-        res.json({
+        return res.json({
             success: true,
+            brand: "REGENT",
             pairingCode: code,
-            message: "Pairing code generated. Enter it in your own WhatsApp Linked Devices settings."
+            message: "Enter this code in Linked Devices on your own WhatsApp."
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Pairing error:", error.message);
+
+        return res.status(500).json({
             success: false,
-            message: "Could not generate pairing code: " + error.message
+            message: "Pairing failed. Check the Render logs and try again."
         });
+
+    } finally {
+        pairingInProgress = false;
     }
 });
 
@@ -214,32 +292,54 @@ app.post("/api/send", authenticate, async (req, res) => {
     lastSend = Date.now();
     const start = Date.now();
 
-    const result = await blank(sock, target, message);
-    const latency = Date.now() - start;
+    try {
+        const result = await blank(sock, target, message);
+        const latency = Date.now() - start;
 
-    lastOperation = {
-        status: result.status ? "Accepted" : "Failed",
-        target,
-        latency,
-        time: new Date().toISOString(),
-        messageId: result.messageId || null
-    };
+        lastOperation = {
+            status: result.status ? "Accepted" : "Failed",
+            target,
+            latency,
+            time: new Date().toISOString(),
+            messageId: result.messageId || null
+        };
 
-    res.status(result.status ? 200 : 400).json({
-        success: result.status,
-        message: result.message,
-        messageId: result.messageId || null,
-        latency,
-        time: lastOperation.time
-    });
+        return res.status(result.status ? 200 : 400).json({
+            success: result.status,
+            message: result.message,
+            messageId: result.messageId || null,
+            latency,
+            time: lastOperation.time
+        });
+
+    } catch (error) {
+        console.error("Send error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Message could not be sent."
+        });
+    }
 });
 
-app.get("*", (req, res) => {
+// Website fallback.
+app.use((req, res, next) => {
+    if (req.method !== "GET" || req.path.startsWith("/api/")) {
+        return next();
+    }
+
     res.sendFile(path.join(__dirname, "index.html"));
 });
 
-app.listen(PORT, "0.0.0.0", () => {
-    console.log("Blank OS running on port " + PORT);
-    connectWhatsApp();
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "Route not found."
+    });
 });
-  
+
+app.listen(PORT, "0.0.0.0", () => {
+    console.log("REGENT / Blank OS running on port " + PORT);
+
+    connectWhatsApp().catch(() => {});
+});
