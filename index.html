@@ -189,7 +189,7 @@
 
     .gate-wrap {
       max-width: 440px;
-      margin: 16px auto;
+      margin: 14px auto 4px;
     }
 
     .gate-stack {
@@ -364,13 +364,13 @@
 </head>
 <body>
   <div class="app-shell">
-    <div class="topbar">
+    <div class="topbar" id="topbar">
       <div class="brand">
         <span>C8 CORE</span>
-        <span class="badge" id="tierBadge">ADMIN KEY</span>
+        <span class="badge" id="tierBadge">ACCESS KEY</span>
       </div>
       <div class="top-actions">
-        <a class="btn btn-tg" href="https://t.me/REGENT_CORE" target="_blank" rel="noopener noreferrer">
+        <a class="btn btn-tg" id="topTgLink" href="https://t.me/REGENT_CORE" target="_blank" rel="noopener noreferrer" hidden>
           @REGENT_CORE
         </a>
         <button class="btn" id="lockBtn" hidden>Lock</button>
@@ -386,7 +386,7 @@
       <div class="menu-meta" id="sessionMeta">No active session</div>
     </div>
 
-    <div class="breadcrumb" id="breadcrumb">C8 CORE — Enter Admin Key to Continue</div>
+    <div class="breadcrumb" id="breadcrumb" hidden></div>
     <div class="view" id="view"></div>
 
     <div class="maker-footer">coded by <span>𝗖⁸•Rᴇɢᴇɴᴛ</span></div>
@@ -534,6 +534,7 @@
     const viewEl = document.getElementById("view");
     const backBtn = document.getElementById("backBtn");
     const lockBtn = document.getElementById("lockBtn");
+    const topTgLink = document.getElementById("topTgLink");
     const statusStrip = document.getElementById("statusStrip");
     const breadcrumbEl = document.getElementById("breadcrumb");
     const tierBadgeEl = document.getElementById("tierBadge");
@@ -551,9 +552,12 @@
       return code;
     }
 
-    function updateStatusStrip() {
+    function updateChrome() {
+      const isFirstScreen = !state.unlocked && state.view === "gate";
       statusStrip.hidden = !state.unlocked;
       lockBtn.hidden = !state.unlocked;
+      topTgLink.hidden = isFirstScreen;
+      breadcrumbEl.hidden = isFirstScreen;
 
       connPill.textContent = state.connected ? "CONNECTED: ONLINE" : "CONNECTED: OFFLINE";
       connPill.className = "pill " + (state.connected ? "ok" : "idle");
@@ -566,26 +570,25 @@
     }
 
     function renderGate() {
-      tierBadgeEl.textContent = "ADMIN KEY";
+      tierBadgeEl.textContent = "ACCESS KEY";
       backBtn.hidden = true;
-      breadcrumbEl.textContent = "C8 CORE — Enter Admin Key to Continue";
+      updateChrome();
 
       viewEl.innerHTML = `
         <div class="gate-wrap">
           <div class="card">
-            <div class="card-title">Admin Key</div>
-            <div class="card-note">Enter your admin key to enter C8 CORE.</div>
+            <div class="card-title">Access Key</div>
             <form id="keyForm">
               <input
                 class="input"
                 style="width:100%;"
                 type="password"
                 id="adminKeyInput"
-                placeholder="Put admin key..."
+                placeholder="Enter access key..."
                 autocomplete="off"
               />
               <div class="gate-stack">
-                <button class="btn-primary" type="submit">Enter Site</button>
+                <button class="btn-primary" type="submit">Unlock</button>
                 <button class="btn" type="button" id="getAccessKeyBtn">Get Access Key</button>
               </div>
               ${state.gateError ? `<div class="err-text">${escapeHtml(state.gateError)}</div>` : ""}
@@ -603,7 +606,7 @@
           state.view = "hub";
           render();
         } else {
-          state.gateError = "Wrong admin key.";
+          state.gateError = "Invalid access key.";
           render();
         }
       });
@@ -619,13 +622,14 @@
       tierBadgeEl.textContent = "GET ACCESS KEY";
       backBtn.hidden = false;
       breadcrumbEl.textContent = "C8 CORE / Get Access Key";
+      updateChrome();
 
       viewEl.innerHTML = `
         <div class="gate-wrap">
           <div class="card">
             <div class="card-title">Get Access Key</div>
             <div class="card-note">
-              Message @REGENT_CORE on Telegram to get your access key.
+              Contact @REGENT_CORE on Telegram to request an access key.
             </div>
             <div class="code-box">${escapeHtml(TG_LINK)}</div>
             <div class="actions">
@@ -651,8 +655,6 @@
 
     function render() {
       try {
-        updateStatusStrip();
-
         if (!state.unlocked) {
           if (state.view === "get-access") {
             renderGetAccess();
@@ -663,12 +665,12 @@
           return;
         }
 
+        updateChrome();
+
         if (state.view === "item" && state.activeCategory && state.activeItem) {
           tierBadgeEl.textContent = "CODE VIEWER";
           backBtn.hidden = false;
           breadcrumbEl.textContent = `C8 CORE / ${state.activeCategory.title} / ${state.activeItem.title}`;
 
           viewEl.innerHTML = `
-            <div class="card">
-              <div class="card-title">${escapeHtml(state.activeItem.title)}</div>
-              <div cla
+            <div class="car
