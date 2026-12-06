@@ -3,290 +3,303 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Blank OS | Control Panel</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blank OS</title>
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#050811;color:#e8efff;
+ font-family:Arial,sans-serif;min-height:100vh;padding:20px
 }
-
-body {
-    background: #050710;
-    color: #e8eaff;
-    font-family: Arial, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
+.container{max-width:460px;margin:30px auto}
+.card{
+ background:#0c1422;border:1px solid #1b3540;
+ border-radius:15px;padding:22px;margin-bottom:16px
 }
-
-.container {
-    width: 100%;
-    max-width: 440px;
-    background: linear-gradient(160deg, #0c1020, #080b16);
-    border: 1px solid #174c40;
-    border-radius: 18px;
-    padding: 28px 22px;
-    box-shadow:
-        0 0 25px rgba(0,255,160,0.08),
-        0 0 60px rgba(0,0,0,0.5);
+.profile{text-align:center}
+.avatar{
+ width:70px;height:70px;border-radius:50%;
+ border:2px solid #20d99a;margin-bottom:14px
 }
-
-.profile {
-    text-align: center;
-    margin-bottom: 22px;
+h1{color:#26dda0;font-size:26px;letter-spacing:2px}
+.sub{color:#8392a8;font-size:12px;margin-top:8px}
+.quote{
+ color:#aab8c9;text-align:center;font-size:13px;
+ padding:16px;background:#101d2d;
+ border-radius:10px;margin-top:20px
 }
-
-.avatar {
-    width: 76px;
-    height: 76px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #20dca0;
-    box-shadow: 0 0 18px rgba(0,255,160,0.25);
-    margin-bottom: 16px;
+.label{
+ color:#25dba0;font-size:10px;
+ font-weight:bold;letter-spacing:2px;margin:15px 0 9px
 }
-
-h1 {
-    color: #27e5a3;
-    font-size: 25px;
-    letter-spacing: 1px;
-    margin-bottom: 7px;
+input,textarea{
+ width:100%;background:#07101d;
+ border:1px solid #23394c;border-radius:8px;
+ color:white;padding:13px;outline:none;margin-top:8px;
+ font:13px Arial
 }
-
-.subtitle {
-    color: #8790a8;
-    font-size: 12px;
+textarea{height:100px;resize:vertical}
+button{
+ width:100%;padding:14px;border:0;border-radius:8px;
+ background:#17ce91;color:#03140d;
+ font-weight:bold;letter-spacing:1px;margin-top:12px;
+ cursor:pointer
 }
-
-.quote {
-    background: #11182b;
-    border: 1px solid #1a2841;
-    border-radius: 12px;
-    padding: 17px 12px;
-    text-align: center;
-    color: #a8b0c5;
-    font-size: 13px;
-    font-style: italic;
-    line-height: 1.6;
-    margin-bottom: 22px;
+button:disabled{opacity:.5}
+.secondary{background:#15283b;color:#d9e8fa}
+.result{
+ padding:14px;background:#07101d;border:1px solid #1b3445;
+ border-radius:8px;margin-top:13px;font-size:12px;
+ color:#b7c8dc;overflow-wrap:anywhere;white-space:pre-wrap
 }
-
-.field {
-    background: #0b1425;
-    border: 1px solid #152641;
-    border-radius: 10px;
-    padding: 16px;
-    margin-bottom: 12px;
+.hidden{display:none}
+.footer{
+ text-align:center;color:#536b7d;font-size:10px;
+ letter-spacing:2px;padding:20px
 }
-
-.field-label {
-    color: #26cda0;
-    font-size: 10px;
-    font-weight: bold;
-    letter-spacing: 2px;
-    margin-bottom: 10px;
+.green{color:#29dda0}
+.red{color:#ff6d79}
+.code{
+ font-size:27px;letter-spacing:7px;text-align:center;
+ color:#29dda0;font-weight:bold;padding:18px
 }
-
-.field-value {
-    color: #e0e9f8;
-    font-size: 13px;
-    overflow-wrap: anywhere;
-}
-
-input, textarea {
-    width: 100%;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: white;
-    font-family: inherit;
-    font-size: 13px;
-    resize: vertical;
-}
-
-textarea {
-    min-height: 65px;
-}
-
-button {
-    width: 100%;
-    padding: 16px;
-    margin-top: 12px;
-    background: #13bd86;
-    color: #03130d;
-    border: none;
-    border-radius: 9px;
-    font-weight: bold;
-    letter-spacing: 1.5px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-button:active {
-    transform: scale(.98);
-}
-
-button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
-.footer {
-    text-align: center;
-    color: #52647c;
-    font-size: 10px;
-    letter-spacing: 2px;
-    margin-top: 24px;
-}
-
 </style>
 </head>
-
 <body>
 
 <div class="container">
 
-    <div class="profile">
-        <img
-            class="avatar"
-            src="https://placehold.co/100x100/111827/20e5a0?text=B"
-            alt="Blank OS"
-        >
+ <div class="card profile">
+  <img class="avatar"
+   src="https://placehold.co/100x100/101827/20dda0?text=B"
+   alt="Blank OS">
+  <h1>BLANK OS</h1>
+  <div class="sub">WHATSAPP CONTROL PANEL</div>
+  <div class="quote">"Precision. Control. Reliability."</div>
+ </div>
 
-        <h1 id="heading">BLANK OS</h1>
-        <div class="subtitle" id="subtitle">
-            Awaiting operation
-        </div>
-    </div>
+ <div class="card">
+  <div class="label">ADMIN ACCESS</div>
+  <input id="adminKey" type="password"
+   placeholder="Administrator key">
+  <button onclick="login()">CONNECT DASHBOARD</button>
+  <div id="loginResult" class="result">Authentication required.</div>
+ </div>
 
-    <div class="quote">
-        "Throughout heaven and earth, I alone am the honoured one."
-    </div>
+ <div id="dashboard" class="hidden">
 
-    <div class="field">
-        <div class="field-label">• TARGET</div>
-        <div class="field-value">
-            <input id="target" placeholder="Enter test identifier">
-        </div>
-    </div>
+  <div class="card">
+   <div class="label">WHATSAPP CONNECTION</div>
+   <div id="connection" class="sub">Checking...</div>
 
-    <div class="field">
-        <div class="field-label">• PAYLOAD</div>
-        <div class="field-value">
-            <textarea
-                id="payload"
-                maxlength="2000"
-                placeholder="Enter a test message..."
-            ></textarea>
-        </div>
-    </div>
+   <div class="label">PHONE NUMBER</div>
+   <input id="phone" type="tel"
+    placeholder="2348012345678">
 
-    <div class="field">
-        <div class="field-label">• STATUS</div>
-        <div class="field-value" id="status">
-            Waiting
-        </div>
-    </div>
+   <button id="pairButton" onclick="generateCode()">
+    GENERATE PAIRING CODE
+   </button>
 
-    <div class="field">
-        <div class="field-label">• LATENCY</div>
-        <div class="field-value" id="latency">
-            --
-        </div>
-    </div>
+   <div id="pairCode" class="code hidden"></div>
+   <div id="pairResult" class="result">
+    Waiting for pairing.
+   </div>
 
-    <div class="field">
-        <div class="field-label">• TIME</div>
-        <div class="field-value" id="time">
-            --
-        </div>
-    </div>
+   <button class="secondary" onclick="refreshStatus()">
+    REFRESH CONNECTION
+   </button>
+  </div>
 
-    <button id="runButton" onclick="runSimulation()">
-        RUN SIMULATION
-    </button>
+  <div class="card">
+   <div class="label">TARGET</div>
+   <input id="target"
+    placeholder="Authorized group or individual JID">
 
-    <div class="footer">
-        BLANK OS · CONTROL SYSTEM
-    </div>
+   <div class="label">MESSAGE</div>
+   <textarea id="message" maxlength="2000"
+    placeholder="Enter a normal message..."></textarea>
 
+   <button id="sendButton" onclick="sendMessage()">
+    SEND MESSAGE
+   </button>
+
+   <div class="result" id="sendResult">
+    Waiting for operation...
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="label">LAST OPERATION</div>
+   <div class="result" id="lastOperation">
+    No operations recorded.
+   </div>
+  </div>
+
+ </div>
+
+ <div class="footer">BLANK OS · SYSTEM INTERFACE</div>
 </div>
 
 <script>
-async function runSimulation() {
+let adminKey = "";
+let pairingInProgress = false;
 
-    const target = document.getElementById("target").value.trim();
-    const payload = document.getElementById("payload").value;
-    const status = document.getElementById("status");
-    const latency = document.getElementById("latency");
-    const time = document.getElementById("time");
-    const button = document.getElementById("runButton");
-    const heading = document.getElementById("heading");
-    const subtitle = document.getElementById("subtitle");
-
-    if (!target || !payload.trim()) {
-        status.textContent = "Missing information";
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent = "PROCESSING...";
-    heading.textContent = "PROCESSING";
-    subtitle.textContent = "Running safe simulation";
-    status.textContent = "Connecting...";
-    latency.textContent = "--";
-
-    const start = performance.now();
-
-    try {
-
-        const response = await fetch("/api/simulate", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                target: target,
-                message: payload
-            })
-        });
-
-        const data = await response.json();
-
-        latency.textContent =
-            Math.round(performance.now() - start) + " ms";
-
-        time.textContent = new Date().toLocaleTimeString();
-
-        if (!response.ok || !data.success) {
-            throw new Error(data.message || "Simulation failed");
-        }
-
-        status.textContent = "SIMULATION COMPLETED";
-        heading.textContent = "Accomplished";
-        subtitle.textContent = "Safe simulation completed";
-
-        button.textContent = "RUN AGAIN";
-
-    } catch (error) {
-
-        status.textContent = "FAILED: " + error.message;
-        heading.textContent = "Operation Failed";
-        subtitle.textContent = "Check backend connection";
-
-        button.textContent = "TRY AGAIN";
-
-    } finally {
-        button.disabled = false;
-    }
+async function api(url, options = {}) {
+ return fetch(url, {
+  ...options,
+  headers: {
+   "Content-Type":"application/json",
+   "x-admin-key":adminKey,
+   ...(options.headers || {})
+  }
+ });
 }
-</script>
 
+async function login() {
+ const key = document.getElementById("adminKey").value;
+ const result = document.getElementById("loginResult");
+
+ if (!key) {
+  result.textContent = "Enter administrator key.";
+  return;
+ }
+
+ adminKey = key;
+
+ try {
+  const response = await api("/api/status");
+  const data = await response.json();
+
+  if (!response.ok) throw new Error(data.message);
+
+  document.getElementById("dashboard").classList.remove("hidden");
+  result.textContent = "Authentication successful.";
+  await refreshStatus();
+ } catch(error) {
+  adminKey = "";
+  result.textContent = error.message || "Connection failed.";
+ }
+}
+
+async function generateCode() {
+ const phone = document.getElementById("phone").value.trim();
+ const result = document.getElementById("pairResult");
+ const button = document.getElementById("pairButton");
+ const codeDisplay = document.getElementById("pairCode");
+
+ if (!/^[1-9][0-9]{7,14}$/.test(phone)) {
+  result.textContent = "Enter a valid number with country code, digits only.";
+  return;
+ }
+
+ if (pairingInProgress) return;
+
+ pairingInProgress = true;
+ button.disabled = true;
+ button.textContent = "GENERATING...";
+ codeDisplay.classList.add("hidden");
+
+ try {
+  const response = await api("/api/pair", {
+   method:"POST",
+   body:JSON.stringify({phone})
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+   throw new Error(data.message || "Pairing failed.");
+  }
+
+  codeDisplay.textContent = data.pairingCode;
+  codeDisplay.classList.remove("hidden");
+
+  result.textContent =
+   "Code generated. On your own WhatsApp, open Linked Devices, choose Link with phone number and enter this code. Do not share it.";
+
+ } catch(error) {
+  result.textContent = error.message;
+ } finally {
+  pairingInProgress = false;
+  button.disabled = false;
+  button.textContent = "GENERATE PAIRING CODE";
+  await refreshStatus();
+ }
+}
+
+async function refreshStatus() {
+ try {
+  const response = await api("/api/status");
+  const data = await response.json();
+
+  if (!response.ok) throw new Error(data.message);
+
+  const connection = document.getElementById("connection");
+
+  connection.textContent = data.connected
+   ? "● CONNECTED"
+   : data.connecting ? "● CONNECTING" : "● DISCONNECTED";
+
+  connection.className =
+   data.connected ? "green" : "red";
+
+  document.getElementById("lastOperation").textContent =
+   data.lastOperation
+    ? JSON.stringify(data.lastOperation, null, 2)
+    : "No operations recorded.";
+
+ } catch(error) {
+  document.getElementById("connection").textContent =
+   "Backend unavailable";
+ }
+}
+
+async function sendMessage() {
+ const target = document.getElementById("target").value.trim();
+ const message = document.getElementById("message").value.trim();
+ const result = document.getElementById("sendResult");
+ const button = document.getElementById("sendButton");
+
+ if (!target || !message) {
+  result.textContent = "Enter a target and message.";
+  return;
+ }
+
+ button.disabled = true;
+ button.textContent = "SENDING...";
+
+ try {
+  const response = await api("/api/send", {
+   method:"POST",
+   body:JSON.stringify({target,message})
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+   throw new Error(data.message || "Sending failed.");
+  }
+
+  result.textContent =
+   "ACCEPTED BY WHATSAPP\n" +
+   "Target: " + target + "\n" +
+   "Message ID: " + data.messageId + "\n" +
+   "Latency: " + data.latency + " ms\n" +
+   "Time: " + new Date(data.time).toLocaleString();
+
+  await refreshStatus();
+
+ } catch(error) {
+  result.textContent = "FAILED\n" + error.message;
+ } finally {
+  button.disabled = false;
+  button.textContent = "SEND MESSAGE";
+ }
+}
+
+setInterval(() => {
+ if (adminKey) refreshStatus();
+}, 10000);
+</script>
 </body>
-          </html>
-          
+</html>
