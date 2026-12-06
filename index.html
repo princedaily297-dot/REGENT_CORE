@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C8_CORE // Group Resolver &amp; Dispatch</title>
+  <title>C8_CORE // Pairing, Group Resolver &amp; Dispatch</title>
   <style>
     :root {
       --bg-img: url("https://i.ibb.co/nMjxdHqM/IMG-20261205-123403-200.jpg");
@@ -38,11 +38,11 @@
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      padding: 20px 16px 40px;
+      padding: 20px 16px 44px;
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
     }
 
@@ -149,7 +149,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
       gap: 18px;
     }
 
@@ -164,7 +164,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      transition: border-color 0.2s ease;
     }
 
     .panel:hover {
@@ -219,7 +219,7 @@
     }
 
     textarea {
-      min-height: 104px;
+      min-height: 102px;
       resize: vertical;
     }
 
@@ -272,6 +272,20 @@
       font-size: 0.85rem;
       line-height: 1.55;
       word-break: break-word;
+    }
+
+    .code-display {
+      margin-top: 6px;
+      padding: 12px;
+      border-radius: 11px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px dashed rgba(34, 211, 238, 0.45);
     }
 
     .meta-row {
@@ -345,7 +359,7 @@
             <h1>C8_CORE</h1>
             <span class="tag">v7 Socket</span>
           </div>
-          <p>WhatsApp Group Link JID Resolver &amp; Message Console</p>
+          <p>WhatsApp Pairing, Group JID Resolver &amp; Message Console</p>
         </div>
       </div>
 
@@ -359,6 +373,38 @@
     </header>
 
     <main class="grid">
+      <!-- 1. Phone Pairing -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Phone Pairing</h2>
+          <span class="tag">Auth</span>
+        </div>
+        <p class="panel-sub">
+          Enter your WhatsApp number with country code (digits only) to generate a pairing code.
+        </p>
+
+        <div>
+          <label for="phoneInput">Phone Number (Country Code + Number)</label>
+          <input
+            id="phoneInput"
+            type="tel"
+            inputmode="numeric"
+            placeholder="2348012345678"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="actions">
+          <button id="pairBtn" class="btn-neon" type="button">Pair</button>
+          <button id="copyCodeBtn" class="btn-sec" type="button">Copy Code</button>
+        </div>
+
+        <div id="pairBox" class="output muted">
+          Enter a phone number and click Pair to request a code.
+        </div>
+      </section>
+
+      <!-- 2. Group Link Resolver -->
       <section class="panel">
         <div class="panel-head">
           <h2>Group Link Resolver</h2>
@@ -389,6 +435,7 @@
         </div>
       </section>
 
+      <!-- 3. Direct Message Sender -->
       <section class="panel">
         <div class="panel-head">
           <h2>Direct Message Sender</h2>
@@ -430,10 +477,12 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    let currentPairingCode = "";
     let currentGroup = null;
 
     const statusLed = document.getElementById("statusLed");
     const statusText = document.getElementById("statusText");
+    const pairBox = document.getElementById("pairBox");
     const lookupBox = document.getElementById("lookupBox");
     const sendBox = document.getElementById("sendBox");
     const toastEl = document.getElementById("toast");
@@ -462,6 +511,16 @@
         const isLive = Boolean(data.connected);
         statusLed.className = "led " + (isLive ? "live" : "down");
         statusText.textContent = isLive ? "Connected" : "Disconnected";
+
+        if (isLive) {
+          pairBox.innerHTML = '<div class="ok">WhatsApp session is connected.</div>';
+        } else if (data.pairingCode && !currentPairingCode) {
+          currentPairingCode = data.pairingCode;
+          pairBox.innerHTML = `
+            <div class="muted">Active Pairing Code:</div>
+            <div class="code-display">${escapeHtml(currentPairingCode)}</div>
+          `;
+        }
       } catch {
         statusLed.className = "led down";
         statusText.textContent = "Offline";
@@ -471,6 +530,62 @@
     document.getElementById("syncBtn").addEventListener("click", async () => {
       await checkStatus();
       showToast("Status synced");
+    });
+
+    document.getElementById("pairBtn").addEventListener("click", async () => {
+      const rawPhone = document.getElementById("phoneInput").value.trim();
+      const phone = rawPhone.replace(/\D/g, "");
+
+      if (phone.length < 8 || phone.length > 15) {
+        pairBox.innerHTML = '<span class="err">Enter a valid phone number with country code (8-15 digits).</span>';
+        return;
+      }
+
+      pairBox.innerHTML = '<span class="muted">Requesting pairing code...</span>';
+      currentPairingCode = "";
+
+      try {
+        const res = await fetch("/api/pair", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          pairBox.innerHTML = `<span class="err">${escapeHtml(data.message || "Pairing request failed.")}</span>`;
+          return;
+        }
+
+        if (data.alreadyConnected) {
+          pairBox.innerHTML = '<div class="ok">WhatsApp is already connected.</div>';
+          await checkStatus();
+          return;
+        }
+
+        if (!data.code) {
+          pairBox.innerHTML = '<span class="err">No pairing code returned by server.</span>';
+          return;
+        }
+
+        currentPairingCode = data.code;
+        pairBox.innerHTML = `
+          <div class="ok">Pairing Code Ready</div>
+          <div class="muted">Enter this code in WhatsApp → Linked Devices → Link with phone number:</div>
+          <div class="code-display">${escapeHtml(currentPairingCode)}</div>
+        `;
+      } catch {
+        pairBox.innerHTML = '<span class="err">Network error while requesting pairing code.</span>';
+      }
+    });
+
+    document.getElementById("copyCodeBtn").addEventListener("click", async () => {
+      if (!currentPairingCode) {
+        showToast("Generate a pairing code first");
+        return;
+      }
+      await navigator.clipboard.writeText(currentPairingCode);
+      showToast("Pairing code copied");
     });
 
     document.getElementById("resolveBtn").addEventListener("click", async () => {
@@ -591,4 +706,5 @@
     checkStatus();
   </script>
 </body>
-</html>
+  </html>
+  
