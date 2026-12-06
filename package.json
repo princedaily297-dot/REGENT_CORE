@@ -1,7 +1,7 @@
 {
-  "name": "blank-os",
+  "name": "c8-core",
   "version": "1.0.0",
-  "description": "REGENT WhatsApp messaging dashboard",
+  "description": "C8 CORE WhatsApp pairing, group link JID resolver, and message dashboard",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
