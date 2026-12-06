@@ -1,4 +1,3 @@
-
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
@@ -17,7 +16,7 @@ if (!ADMIN_KEY) {
 app.use(express.json({ limit: "10kb" }));
 app.use(express.static(__dirname));
 
-const logger = pino({ level: "silent" });
+const logger = pino({ level: "warn" });
 
 let sock = null;
 let authState = null;
@@ -30,12 +29,34 @@ let lastPairRequest = 0;
 let lastSend = 0;
 let lastOperation = null;
 let connectionError = null;
+let reconnectTimer = null;
 
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+// Pending pairing hook triggered strictly on Baileys `qr` event
+let pendingPairPhone = null;
+let pendingPairResolve = null;
+let pendingPairReject = null;
+
+function clearReconnectTimer() {
+    if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+    }
+}
+
+function rejectPendingPair(reason) {
+    if (pendingPairReject) {
+        const reject = pendingPairReject;
+        pendingPairPhone = null;
+        pendingPairResolve = null;
+        pendingPairReject = null;
+        reject(new Error(reason));
+    }
+}
 
 async function connectWhatsApp() {
     if (connecting || connected) return sock;
 
+    clearReconnectTimer();
     connecting = true;
     connectionError = null;
 
@@ -43,20 +64,28 @@ async function connectWhatsApp() {
         const {
             default: makeWASocket,
             useMultiFileAuthState,
-            DisconnectReason
+            makeCacheableSignalKeyStore,
+            fetchLatestBaileysVersion,
+            DisconnectReason,
+            Browsers
         } = await import("@whiskeysockets/baileys");
 
         fs.mkdirSync(AUTH_DIR, { recursive: true });
 
-        const { state, saveCreds } =
-            await useMultiFileAuthState(AUTH_DIR);
+        const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+        const { version } = await fetchLatestBaileysVersion();
 
         authState = state;
 
         const newSock = makeWASocket({
-            auth: state,
+            version,
+            auth: {
+                creds: state.creds,
+                keys: makeCacheableSignalKeyStore(state.keys, logger)
+            },
             logger,
-            browser: ["REGENT", "Chrome", "1.0.0"],
+            // Canonical browser tuple required so WhatsApp does not reject pairing code
+            browser: Browsers.ubuntu("Chrome"),
             markOnlineOnConnect: false,
             syncFullHistory: false
         });
@@ -66,7 +95,34 @@ async function connectWhatsApp() {
         newSock.ev.on("creds.update", saveCreds);
 
         newSock.ev.on("connection.update", async update => {
-            const { connection, lastDisconnect } = update;
+            if (sock !== newSock) return;
+
+            const { connection, lastDisconnect, qr } = update;
+
+            // Trigger requestPairingCode ONLY when `qr` arrives and device isn't registered
+            if (qr && pendingPairPhone && !newSock.authState?.creds?.registered) {
+                const phoneToPair = pendingPairPhone;
+                const resolve = pendingPairResolve;
+                const reject = pendingPairReject;
+
+                pendingPairPhone = null;
+                pendingPairResolve = null;
+                pendingPairReject = null;
+
+                try {
+                    const rawCode = await newSock.requestPairingCode(phoneToPair);
+                    const formattedCode = String(rawCode || "").trim();
+
+                    if (!formattedCode) {
+                        throw new Error("Empty pairing code returned by WhatsApp.");
+                    }
+
+                    pairingCode = formattedCode;
+                    if (resolve) resolve(formattedCode);
+                } catch (err) {
+                    if (reject) reject(err);
+                }
+            }
 
             if (connection === "open") {
                 connected = true;
@@ -74,6 +130,7 @@ async function connectWhatsApp() {
                 loggedOut = false;
                 pairingCode = null;
                 connectionError = null;
+                rejectPendingPair("WhatsApp already connected.");
 
                 console.log("REGENT WhatsApp connected.");
             }
@@ -81,16 +138,15 @@ async function connectWhatsApp() {
             if (connection === "close") {
                 connected = false;
                 connecting = false;
-                pairingCode = null;
 
-                const code =
-                    lastDisconnect?.error?.output?.statusCode;
+                const statusCode = lastDisconnect?.error?.output?.statusCode;
 
-                if (code === DisconnectReason.loggedOut) {
+                if (statusCode === DisconnectReason.loggedOut) {
                     loggedOut = true;
+                    pairingCode = null;
                     connectionError = "Session logged out.";
+                    rejectPendingPair("Session logged out.");
 
-                    // Remove only this app's invalid session.
                     fs.rmSync(AUTH_DIR, {
                         recursive: true,
                         force: true
@@ -100,30 +156,41 @@ async function connectWhatsApp() {
                     sock = null;
 
                     console.log("REGENT session logged out. Pair again.");
+                } else if (statusCode === DisconnectReason.restartRequired) {
+                    // WhatsApp sends 515 right after you enter the pairing code on your phone
+                    sock = null;
+                    connectionError = null;
+                    console.log("REGENT stream restart required (515). Reconnecting immediately...");
+
+                    connectWhatsApp().catch(() => {});
                 } else {
                     sock = null;
-                    connectionError = "Connection closed.";
+                    pairingCode = null;
+                    connectionError = statusCode
+                        ? `Connection closed (code ${statusCode}).`
+                        : "Connection closed.";
+                    rejectPendingPair(connectionError);
 
-                    console.log("REGENT connection closed.");
+                    console.log("REGENT connection closed:", connectionError);
 
-                    setTimeout(() => {
+                    reconnectTimer = setTimeout(() => {
                         connectWhatsApp().catch(() => {});
-                    }, 5000);
+                    }, 3000);
                 }
             }
         });
 
         return newSock;
-
     } catch (error) {
         connecting = false;
         connected = false;
         sock = null;
-
         connectionError = "Connection initialization failed.";
+        rejectPendingPair(error.message || connectionError);
+
         console.error("REGENT error:", error.message);
 
-        setTimeout(() => {
+        reconnectTimer = setTimeout(() => {
             connectWhatsApp().catch(() => {});
         }, 10000);
 
@@ -162,7 +229,7 @@ app.post("/api/pair", authenticate, async (req, res) => {
     if (!/^[1-9][0-9]{7,14}$/.test(phone)) {
         return res.status(400).json({
             success: false,
-            message: "Enter country code and phone number, digits only."
+            message: "Enter country code and phone number, digits only (no + or spaces)."
         });
     }
 
@@ -180,10 +247,10 @@ app.post("/api/pair", authenticate, async (req, res) => {
         });
     }
 
-    if (Date.now() - lastPairRequest < 60000) {
+    if (Date.now() - lastPairRequest < 30000) {
         return res.status(429).json({
             success: false,
-            message: "Wait one minute before requesting another code."
+            message: "Wait 30 seconds before requesting another code."
         });
     }
 
@@ -195,56 +262,73 @@ app.post("/api/pair", authenticate, async (req, res) => {
     }
 
     pairingInProgress = true;
-    lastPairRequest = Date.now();
 
     try {
-        if (loggedOut) {
-            fs.rmSync(AUTH_DIR, {
-                recursive: true,
-                force: true
-            });
+        clearReconnectTimer();
+        rejectPendingPair("Starting a fresh pairing request.");
 
-            authState = null;
+        // Close any half-open socket and wipe stale unregistered auth files
+        if (sock) {
+            try {
+                sock.end(new Error("Restarting socket for fresh pairing"));
+            } catch (_) {}
             sock = null;
-            loggedOut = false;
         }
 
-        if (!sock) {
-            await connectWhatsApp();
-        }
+        connecting = false;
+        connected = false;
+        pairingCode = null;
+        loggedOut = false;
 
-        const currentSock = sock;
+        fs.rmSync(AUTH_DIR, {
+            recursive: true,
+            force: true
+        });
+        authState = null;
 
-        if (!currentSock || !currentSock.requestPairingCode) {
-            throw new Error("WhatsApp socket is unavailable.");
-        }
+        const codePromise = new Promise((resolve, reject) => {
+            const timeout = setTimeout(() => {
+                if (pendingPairReject === wrappedReject) {
+                    pendingPairPhone = null;
+                    pendingPairResolve = null;
+                    pendingPairReject = null;
+                    reject(new Error("Timed out waiting for WhatsApp pairing handshake."));
+                }
+            }, 20000);
 
-        // Allow the WhatsApp connection to initialize.
-        await sleep(3000);
+            const wrappedResolve = code => {
+                clearTimeout(timeout);
+                resolve(code);
+            };
 
-        if (sock !== currentSock || connected) {
-            throw new Error("Connection changed. Please try again.");
-        }
+            const wrappedReject = err => {
+                clearTimeout(timeout);
+                reject(err);
+            };
 
-        const code = await currentSock.requestPairingCode(phone);
+            pendingPairPhone = phone;
+            pendingPairResolve = wrappedResolve;
+            pendingPairReject = wrappedReject;
+        });
 
-        pairingCode = code;
+        await connectWhatsApp();
+        const code = await codePromise;
+
+        lastPairRequest = Date.now();
 
         return res.json({
             success: true,
             brand: "REGENT",
             pairingCode: code,
-            message: "Enter this code in Linked Devices on your own WhatsApp."
+            message: "Enter this code immediately in Linked Devices on your WhatsApp."
         });
-
     } catch (error) {
         console.error("Pairing error:", error.message);
 
         return res.status(500).json({
             success: false,
-            message: "Pairing failed. Check the Render logs and try again."
+            message: error.message || "Pairing failed. Check server logs and try again."
         });
-
     } finally {
         pairingInProgress = false;
     }
@@ -311,7 +395,6 @@ app.post("/api/send", authenticate, async (req, res) => {
             latency,
             time: lastOperation.time
         });
-
     } catch (error) {
         console.error("Send error:", error.message);
 
@@ -341,5 +424,9 @@ app.use((req, res) => {
 app.listen(PORT, "0.0.0.0", () => {
     console.log("REGENT / Blank OS running on port " + PORT);
 
-    connectWhatsApp().catch(() => {});
+    // Only auto-connect on boot if a saved session folder already exists
+    if (fs.existsSync(path.join(AUTH_DIR, "creds.json"))) {
+        connectWhatsApp().catch(() => {});
+    }
 });
+            
