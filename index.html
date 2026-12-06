@@ -1,4 +1,4 @@
-                                                             <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -37,46 +37,12 @@
       padding: 12px 10px 28px;
     }
 
-    .gate-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: grid;
-      place-items: center;
-      padding: 14px;
-      background-color: #050811;
-      background-image: var(--bg-img);
-      background-size: cover;
-      background-position: center;
-    }
-
-    .gate-screen.hidden {
-      display: none;
-    }
-
-    .gate-card {
-      width: 100%;
-      max-width: 320px;
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-align: center;
-    }
-
     .shell {
       max-width: 780px;
       margin: 0 auto;
     }
 
-    .shell.locked {
-      display: none;
-    }
-
+    /* Orbital Sign */
     .orbital-hero {
       display: flex;
       flex-direction: column;
@@ -177,6 +143,7 @@
     .led.live { background: var(--ok); }
     .led.down { background: var(--err); }
 
+    /* Compact Single Page Grid */
     .single-page {
       margin-top: 8px;
       display: grid;
@@ -339,6 +306,7 @@
       font-weight: 700;
     }
 
+    /* Other Tools Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -424,43 +392,7 @@
   </style>
 </head>
 <body>
-  <div id="gateScreen" class="gate-screen">
-    <div class="gate-card">
-      <div class="orbit-stage" aria-hidden="true">
-        <div class="orbit-ring"><span class="orbit-dot"></span></div>
-        <div class="orbit-ring ring-two"></div>
-        <div class="orbit-core">C8</div>
-      </div>
-      <div class="hero-title">C8 CORE</div>
-      <p class="desc">Enter access key to unlock.</p>
-
-      <div>
-        <label for="gateKeyInput">Access Key</label>
-        <input
-          id="gateKeyInput"
-          type="password"
-          placeholder="Enter access key"
-          autocomplete="off"
-          autocapitalize="characters"
-        />
-      </div>
-
-      <button id="unlockBtn" class="action btn-go" type="button">Unlock</button>
-      <a
-        id="getAccessKeyLink"
-        class="action btn-alt"
-        href="https://t.me/REGENT_CORE"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Get Access Key
-      </a>
-      <div id="gateMsg" class="desc err"></div>
-      <div class="maker-tag">coded by <span>𝗖⁸•Rᴇɢᴇɴᴛ</span></div>
-    </div>
-  </div>
-
-  <div id="mainShell" class="shell locked">
+  <div id="mainShell" class="shell">
     <header class="orbital-hero">
       <div class="orbit-stage" aria-hidden="true">
         <div class="orbit-ring"><span class="orbit-dot"></span></div>
@@ -474,7 +406,6 @@
         <span id="statusText">Ready</span>
         <button id="syncBtn" class="pill-btn" type="button">Sync</button>
         <button id="otherToolsBtn" class="pill-btn accent" type="button">Other Tools</button>
-        <button id="lockBtn" class="pill-btn" type="button">Lock</button>
       </div>
     </header>
 
@@ -561,6 +492,7 @@
     <div class="maker-tag" style="margin-top:12px;">coded by <span>𝗖⁸•Rᴇɢᴇɴᴛ</span></div>
   </div>
 
+  <!-- Other Tools Modal -->
   <div id="toolsModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -588,7 +520,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const ACCESS_KEY = "REGENT105";
+    const ADMIN_KEY = "REGENT105";
     const C8_TOOLS_CATEGORIES = [
       {
         id: "termux-cmd",
@@ -691,6 +623,60 @@
       }
     ];
 
-    let adminKey = "";
     let activeCode = "";
-    let resolvedGroup = n
+    let resolvedGroup = null;
+
+    const toolsModal = document.getElementById("toolsModal");
+    const statusLed = document.getElementById("statusLed");
+    const statusText = document.getElementById("statusText");
+    const pairBox = document.getElementById("pairBox");
+    const lookupBox = document.getElementById("lookupBox");
+    const sendBox = document.getElementById("sendBox");
+    const toast = document.getElementById("toast");
+
+    const catSelect = document.getElementById("catSelect");
+    const itemSelect = document.getElementById("itemSelect");
+    const vaultNote = document.getElementById("vaultNote");
+    const vaultCode = document.getElementById("vaultCode");
+
+    function notify(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function headers() {
+      return {
+        "Content-Type": "application/json",
+        "x-api-key": ADMIN_KEY
+      };
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    document.getElementById("otherToolsBtn").addEventListener("click", () => {
+      toolsModal.classList.add("open");
+    });
+
+    document.getElementById("closeToolsBtn").addEventListener("click", () => {
+      toolsModal.classList.remove("open");
+    });
+
+    toolsMo
