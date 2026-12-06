@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blank OS | Control Panel</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #050710;
+    color: #e8eaff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(160deg, #0c1020, #080b16);
+    border: 1px solid #174c40;
+    border-radius: 18px;
+    padding: 28px 22px;
+    box-shadow:
+        0 0 25px rgba(0,255,160,0.08),
+        0 0 60px rgba(0,0,0,0.5);
+}
+
+.profile {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #20dca0;
+    box-shadow: 0 0 18px rgba(0,255,160,0.25);
+    margin-bottom: 16px;
+}
+
+h1 {
+    color: #27e5a3;
+    font-size: 25px;
+    letter-spacing: 1px;
+    margin-bottom: 7px;
+}
+
+.subtitle {
+    color: #8790a8;
+    font-size: 12px;
+}
+
+.quote {
+    background: #11182b;
+    border: 1px solid #1a2841;
+    border-radius: 12px;
+    padding: 17px 12px;
+    text-align: center;
+    color: #a8b0c5;
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+.field {
+    background: #0b1425;
+    border: 1px solid #152641;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.field-label {
+    color: #26cda0;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.field-value {
+    color: #e0e9f8;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+input, textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+}
+
+textarea {
+    min-height: 65px;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 12px;
+    background: #13bd86;
+    color: #03130d;
+    border: none;
+    border-radius: 9px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.footer {
+    text-align: center;
+    color: #52647c;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 24px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="profile">
+        <img
+            class="avatar"
+            src="https://placehold.co/100x100/111827/20e5a0?text=B"
+            alt="Blank OS"
+        >
+
+        <h1 id="heading">BLANK OS</h1>
+        <div class="subtitle" id="subtitle">
+            Awaiting operation
+        </div>
+    </div>
+
+    <div class="quote">
+        "Throughout heaven and earth, I alone am the honoured one."
+    </div>
+
+    <div class="field">
+        <div class="field-label">• TARGET</div>
+        <div class="field-value">
+            <input id="target" placeholder="Enter test identifier">
+        </div>
+    </div>
+
+    <div class="field">
+        <div class="field-label">• PAYLOAD</div>
+        <div class="field-value">
+            <textarea
+                id="payload"
+                maxlength="2000"
+                placeholder="Enter a test message..."
+            ></textarea>
+        </div>
+    </div>
+
+    <div class="field">
+        <div class="field-label">• STATUS</div>
+        <div class="field-value" id="status">
+            Waiting
+        </div>
+    </div>
+
+    <div class="field">
+        <div class="field-label">• LATENCY</div>
+        <div class="field-value" id="latency">
+            --
+        </div>
+    </div>
+
+    <div class="field">
+        <div class="field-label">• TIME</div>
+        <div class="field-value" id="time">
+            --
+        </div>
+    </div>
+
+    <button id="runButton" onclick="runSimulation()">
+        RUN SIMULATION
+    </button>
+
+    <div class="footer">
+        BLANK OS · CONTROL SYSTEM
+    </div>
+
+</div>
+
+<script>
+async function runSimulation() {
+
+    const target = document.getElementById("target").value.trim();
+    const payload = document.getElementById("payload").value;
+    const status = document.getElementById("status");
+    const latency = document.getElementById("latency");
+    const time = document.getElementById("time");
+    const button = document.getElementById("runButton");
+    const heading = document.getElementById("heading");
+    const subtitle = document.getElementById("subtitle");
+
+    if (!target || !payload.trim()) {
+        status.textContent = "Missing information";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "PROCESSING...";
+    heading.textContent = "PROCESSING";
+    subtitle.textContent = "Running safe simulation";
+    status.textContent = "Connecting...";
+    latency.textContent = "--";
+
+    const start = performance.now();
+
+    try {
+
+        const response = await fetch("/api/simulate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                target: target,
+                message: payload
+            })
+        });
+
+        const data = await response.json();
+
+        latency.textContent =
+            Math.round(performance.now() - start) + " ms";
+
+        time.textContent = new Date().toLocaleTimeString();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Simulation failed");
+        }
+
+        status.textContent = "SIMULATION COMPLETED";
+        heading.textContent = "Accomplished";
+        subtitle.textContent = "Safe simulation completed";
+
+        button.textContent = "RUN AGAIN";
+
+    } catch (error) {
+
+        status.textContent = "FAILED: " + error.message;
+        heading.textContent = "Operation Failed";
+        subtitle.textContent = "Check backend connection";
+
+        button.textContent = "TRY AGAIN";
+
+    } finally {
+        button.disabled = false;
+    }
+}
+</script>
+
+</body>
+          </html>
+          
