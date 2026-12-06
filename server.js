@@ -20,6 +20,7 @@ app.use(express.json());
 let sock = null;
 let connected = false;
 let pairingCode = null;
+let pendingPairingPhone = null;
 let lastError = null;
 let isStarting = false;
 
@@ -103,7 +104,7 @@ async function initSocket(resetAuth = false) {
         const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
         const { version } = await fetchLatestBaileysVersion();
 
-        const newSock = makeWASocket({
+        const currentSock = makeWASocket({
             version,
             logger: pino({ level: "silent" }),
             auth: state,
@@ -112,46 +113,56 @@ async function initSocket(resetAuth = false) {
             markOnlineOnConnect: false
         });
 
-        sock = newSock;
+        sock = currentSock;
         sock.ev.on("creds.update", saveCreds);
 
         sock.ev.on("connection.update", async (update) => {
-            if (sock !== newSock) return;
+            if (sock !== currentSock) return;
 
             const { connection, lastDisconnect } = update;
 
             if (connection === "open") {
                 connected = true;
                 pairingCode = null;
+                pendingPairingPhone = null;
                 lastError = null;
-                console.log("C8 CORE connected to WhatsApp.");
-            } else if (connection === "close") {
+                console.log("C8 CORE connected.");
+                return;
+            }
+
+            if (connection === "close") {
                 connected = false;
                 const statusCode = lastDisconnect?.error?.output?.statusCode;
                 const loggedOut = statusCode === DisconnectReason.loggedOut;
 
-                console.log("C8 CORE socket closed. Status:", statusCode);
-
                 if (loggedOut) {
-                    lastError = "Session logged out. Request a new pairing code.";
+                    pairingCode = null;
+                    pendingPairingPhone = null;
+                    lastError = "Logged out. Pair again.";
                     fs.rmSync(AUTH_DIR, { recursive: true, force: true });
                     sock = null;
                     return;
                 }
 
-                lastError = lastDisconnect?.error?.message || "Connection closed.";
+                // Keep the pairing session alive while user enters the code on phone
+                if (pendingPairingPhone) {
+                    lastError = "Waiting for pairing code entry on phone...";
+                    return;
+                }
+
+                lastError = lastDisconnect?.error?.message || "Disconnected.";
                 sock = null;
-                await delay(2500);
-                if (!connected && !pairingCode) {
+                await delay(3000);
+                if (!connected && !pendingPairingPhone) {
                     initSocket(false);
                 }
             }
         });
 
-        await delay(1200);
+        await delay(1000);
         return sock;
     } catch (err) {
-        lastError = err?.message || "Failed to start WhatsApp socket.";
+        lastError = err?.message || "Failed to initialize socket.";
         console.error("initSocket error:", err);
         return null;
     } finally {
@@ -188,35 +199,36 @@ app.post("/api/pair", authenticate, async (req, res) => {
         return res.json({
             success: true,
             alreadyConnected: true,
-            message: "Already connected to WhatsApp."
+            message: "Already connected."
+        });
+    }
+
+    // Reuse existing pairing code if already requested for this number
+    if (pendingPairingPhone === phoneNumber && pairingCode && sock) {
+        return res.json({
+            success: true,
+            code: pairingCode,
+            message: "Pairing code active."
         });
     }
 
     try {
-        const activeSock = await initSocket(true);
+        pendingPairingPhone = phoneNumber;
+        pairingCode = null;
 
+        const activeSock = await initSocket(true);
         if (!activeSock || typeof activeSock.requestPairingCode !== "function") {
             return res.status(503).json({
                 success: false,
-                message: "Socket not ready. Try again in 2 seconds."
+                message: "Socket not ready. Try again."
             });
         }
 
-        let code = null;
-        for (let attempt = 1; attempt <= 3; attempt++) {
-            try {
-                code = await activeSock.requestPairingCode(phoneNumber);
-                if (code) break;
-            } catch (err) {
-                if (attempt === 3) throw err;
-                await delay(1200);
-            }
-        }
-
+        const code = await activeSock.requestPairingCode(phoneNumber);
         if (!code) {
             return res.status(500).json({
                 success: false,
-                message: "WhatsApp did not return a pairing code."
+                message: "Failed to generate pairing code."
             });
         }
 
@@ -229,7 +241,8 @@ app.post("/api/pair", authenticate, async (req, res) => {
             message: "Pairing code generated."
         });
     } catch (error) {
-        lastError = error?.message || "Pairing request failed.";
+        pendingPairingPhone = null;
+        lastError = error?.message || "Pairing error.";
         console.error("Pairing error:", error);
         return res.status(500).json({
             success: false,
@@ -244,7 +257,7 @@ app.post("/api/lookup-group", authenticate, async (req, res) => {
     if (!connected || !sock) {
         return res.status(503).json({
             success: false,
-            message: "WhatsApp is not connected yet."
+            message: "WhatsApp is not connected."
         });
     }
 
@@ -268,7 +281,7 @@ app.post("/api/lookup-group", authenticate, async (req, res) => {
         console.error("Group lookup error:", error?.message || error);
         return res.status(400).json({
             success: false,
-            message: error?.message || "Failed to fetch group info."
+            message: error?.message || "Could not resolve group."
         });
     }
 });
@@ -280,7 +293,7 @@ app.post("/api/send", authenticate, async (req, res) => {
     if (!connected || !sock) {
         return res.status(503).json({
             success: false,
-            message: "WhatsApp is not connected yet."
+            message: "WhatsApp is not connected."
         });
     }
 
@@ -323,3 +336,4 @@ app.listen(PORT, () => {
     console.log(`C8 CORE server listening on port ${PORT}`);
     initSocket(false);
 });
+            
