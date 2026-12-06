@@ -74,6 +74,34 @@ function isValidRecipient(jid) {
     );
 }
 
+function waitForSocketReady(targetSock, timeoutMs = 8000) {
+    return new Promise((resolve) => {
+        if (!targetSock) return resolve(false);
+
+        let settled = false;
+        const finish = (ready) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            try {
+                targetSock.ev.off("connection.update", onUpdate);
+            } catch {}
+            resolve(ready);
+        };
+
+        const onUpdate = (update) => {
+            if (update?.qr || update?.connection === "open") {
+                finish(true);
+            } else if (update?.connection === "close") {
+                finish(false);
+            }
+        };
+
+        const timer = setTimeout(() => finish(true), timeoutMs);
+        targetSock.ev.on("connection.update", onUpdate);
+    });
+}
+
 async function initSocket(resetAuth = false) {
     if (isStarting) {
         while (isStarting) {
@@ -108,8 +136,7 @@ async function initSocket(resetAuth = false) {
             version,
             logger: pino({ level: "silent" }),
             auth: state,
-            printQRInTerminal: false,
-            browser: ["Ubuntu", "Chrome", "20.0.04"],
+            browser: ["Chrome (Linux)", "", ""],
             markOnlineOnConnect: false
         });
 
@@ -144,9 +171,9 @@ async function initSocket(resetAuth = false) {
                     return;
                 }
 
-                // Keep the pairing session alive while user enters the code on phone
+                // Do not reset or replace the socket while waiting for the user to enter the code
                 if (pendingPairingPhone) {
-                    lastError = "Waiting for pairing code entry on phone...";
+                    lastError = "Pairing in progress. Enter the code on WhatsApp.";
                     return;
                 }
 
@@ -159,7 +186,7 @@ async function initSocket(resetAuth = false) {
             }
         });
 
-        await delay(1000);
+        await waitForSocketReady(currentSock, 8000);
         return sock;
     } catch (err) {
         lastError = err?.message || "Failed to initialize socket.";
@@ -218,14 +245,25 @@ app.post("/api/pair", authenticate, async (req, res) => {
 
         const activeSock = await initSocket(true);
         if (!activeSock || typeof activeSock.requestPairingCode !== "function") {
+            pendingPairingPhone = null;
             return res.status(503).json({
                 success: false,
                 message: "Socket not ready. Try again."
             });
         }
 
+        if (activeSock.authState?.creds?.registered) {
+            pendingPairingPhone = null;
+            return res.json({
+                success: true,
+                alreadyConnected: true,
+                message: "Session already registered."
+            });
+        }
+
         const code = await activeSock.requestPairingCode(phoneNumber);
         if (!code) {
+            pendingPairingPhone = null;
             return res.status(500).json({
                 success: false,
                 message: "Failed to generate pairing code."
@@ -336,4 +374,4 @@ app.listen(PORT, () => {
     console.log(`C8 CORE server listening on port ${PORT}`);
     initSocket(false);
 });
-            
+         
