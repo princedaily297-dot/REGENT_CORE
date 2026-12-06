@@ -4,6 +4,7 @@ const fs = require("fs");
 const pino = require("pino");
 const {
     default: makeWASocket,
+    Browsers,
     useMultiFileAuthState,
     DisconnectReason,
     fetchLatestBaileysVersion,
@@ -74,34 +75,6 @@ function isValidRecipient(jid) {
     );
 }
 
-function waitForQrReady(targetSock, timeoutMs = 10000) {
-    return new Promise((resolve) => {
-        if (!targetSock) return resolve(false);
-
-        let done = false;
-        const finish = (ok) => {
-            if (done) return;
-            done = true;
-            clearTimeout(timer);
-            try {
-                targetSock.ev.off("connection.update", handler);
-            } catch {}
-            resolve(ok);
-        };
-
-        const handler = (update) => {
-            if (update?.qr || update?.connection === "open") {
-                finish(true);
-            } else if (update?.connection === "close") {
-                finish(false);
-            }
-        };
-
-        const timer = setTimeout(() => finish(true), timeoutMs);
-        targetSock.ev.on("connection.update", handler);
-    });
-}
-
 async function initSocket(resetAuth = false) {
     if (isStarting) {
         while (isStarting) {
@@ -136,7 +109,7 @@ async function initSocket(resetAuth = false) {
             version,
             logger: pino({ level: "silent" }),
             auth: state,
-            browser: ["Ubuntu", "Chrome", "20.0.04"],
+            browser: Browsers.ubuntu("Chrome"),
             markOnlineOnConnect: false
         });
 
@@ -171,7 +144,6 @@ async function initSocket(resetAuth = false) {
                     return;
                 }
 
-                // 515 (restartRequired) happens right after pairing/linking; reconnect immediately
                 if (statusCode === DisconnectReason.restartRequired) {
                     sock = null;
                     initSocket(false);
@@ -187,7 +159,7 @@ async function initSocket(resetAuth = false) {
             }
         });
 
-        await waitForQrReady(currentSock, 10000);
+        await delay(2000);
         return sock;
     } catch (err) {
         lastError = err?.message || "Failed to initialize socket.";
@@ -365,4 +337,3 @@ app.listen(PORT, () => {
     console.log(`C8 CORE server listening on port ${PORT}`);
     initSocket(false);
 });
-        
