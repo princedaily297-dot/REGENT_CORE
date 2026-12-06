@@ -1,305 +1,594 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blank OS</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{
- background:#050811;color:#e8efff;
- font-family:Arial,sans-serif;min-height:100vh;padding:20px
-}
-.container{max-width:460px;margin:30px auto}
-.card{
- background:#0c1422;border:1px solid #1b3540;
- border-radius:15px;padding:22px;margin-bottom:16px
-}
-.profile{text-align:center}
-.avatar{
- width:70px;height:70px;border-radius:50%;
- border:2px solid #20d99a;margin-bottom:14px
-}
-h1{color:#26dda0;font-size:26px;letter-spacing:2px}
-.sub{color:#8392a8;font-size:12px;margin-top:8px}
-.quote{
- color:#aab8c9;text-align:center;font-size:13px;
- padding:16px;background:#101d2d;
- border-radius:10px;margin-top:20px
-}
-.label{
- color:#25dba0;font-size:10px;
- font-weight:bold;letter-spacing:2px;margin:15px 0 9px
-}
-input,textarea{
- width:100%;background:#07101d;
- border:1px solid #23394c;border-radius:8px;
- color:white;padding:13px;outline:none;margin-top:8px;
- font:13px Arial
-}
-textarea{height:100px;resize:vertical}
-button{
- width:100%;padding:14px;border:0;border-radius:8px;
- background:#17ce91;color:#03140d;
- font-weight:bold;letter-spacing:1px;margin-top:12px;
- cursor:pointer
-}
-button:disabled{opacity:.5}
-.secondary{background:#15283b;color:#d9e8fa}
-.result{
- padding:14px;background:#07101d;border:1px solid #1b3445;
- border-radius:8px;margin-top:13px;font-size:12px;
- color:#b7c8dc;overflow-wrap:anywhere;white-space:pre-wrap
-}
-.hidden{display:none}
-.footer{
- text-align:center;color:#536b7d;font-size:10px;
- letter-spacing:2px;padding:20px
-}
-.green{color:#29dda0}
-.red{color:#ff6d79}
-.code{
- font-size:27px;letter-spacing:7px;text-align:center;
- color:#29dda0;font-weight:bold;padding:18px
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C8_CORE // Group Resolver &amp; Dispatch</title>
+  <style>
+    :root {
+      --bg-img: url("https://i.ibb.co/nMjxdHqM/IMG-20261205-123403-200.jpg");
+      --surface: rgba(10, 15, 29, 0.74);
+      --surface-elevated: rgba(15, 23, 42, 0.88);
+      --border: rgba(125, 211, 252, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.48);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --violet: #a855f7;
+      --ok: #22c55e;
+      --err: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(34, 211, 238, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.18), transparent 45%),
+        linear-gradient(180deg, rgba(5, 8, 17, 0.66) 0%, rgba(5, 8, 17, 0.88) 100%),
+        var(--bg-img);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      padding: 20px 16px 40px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 22px;
+      border-radius: 20px;
+      background: var(--surface);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      color: #041018;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.35);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .brand p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .led.live {
+      background: var(--ok);
+      box-shadow: 0 0 12px var(--ok);
+    }
+
+    .led.down {
+      background: var(--err);
+      box-shadow: 0 0 10px var(--err);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .panel:hover {
+      border-color: var(--border-strong);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .panel-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+    }
+
+    textarea {
+      min-height: 104px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 2px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-neon {
+      color: #041018;
+      background: linear-gradient(135deg, var(--cyan), #67e8f9 55%, var(--violet));
+      box-shadow: 0 8px 22px rgba(34, 211, 238, 0.25);
+    }
+
+    .btn-neon:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-sec {
+      color: var(--text);
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .btn-sec:hover {
+      border-color: var(--cyan);
+    }
+
+    .output {
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: rgba(6, 10, 20, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .meta-row:last-child {
+      border-bottom: none;
+    }
+
+    .meta-key {
+      color: var(--muted);
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    .meta-val {
+      font-weight: 600;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .ok {
+      color: #4ade80;
+    }
+
+    .err {
+      color: #fb7185;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">C8</div>
+        <div>
+          <div class="title-row">
+            <h1>C8_CORE</h1>
+            <span class="tag">v7 Socket</span>
+          </div>
+          <p>WhatsApp Group Link JID Resolver &amp; Message Console</p>
+        </div>
+      </div>
 
-<div class="container">
+      <div class="status-wrap">
+        <div class="status-badge">
+          <span id="statusLed" class="led"></span>
+          <span id="statusText">Checking...</span>
+        </div>
+        <button id="syncBtn" class="btn-sec" type="button">Sync</button>
+      </div>
+    </header>
 
- <div class="card profile">
-  <img class="avatar"
-   src="https://placehold.co/100x100/101827/20dda0?text=B"
-   alt="Blank OS">
-  <h1>BLANK OS</h1>
-  <div class="sub">WHATSAPP CONTROL PANEL</div>
-  <div class="quote">"Precision. Control. Reliability."</div>
- </div>
+    <main class="grid">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Group Link Resolver</h2>
+          <span class="tag">GC → JID</span>
+        </div>
+        <p class="panel-sub">
+          Paste any WhatsApp group invite link to pull the exact group name and <code>@g.us</code> JID.
+        </p>
 
- <div class="card">
-  <div class="label">ADMIN ACCESS</div>
-  <input id="adminKey" type="password"
-   placeholder="Administrator key">
-  <button onclick="login()">CONNECT DASHBOARD</button>
-  <div id="loginResult" class="result">Authentication required.</div>
- </div>
+        <div>
+          <label for="inviteInput">WhatsApp Group Invite Link</label>
+          <input
+            id="inviteInput"
+            type="text"
+            placeholder="https://chat.whatsapp.com/InviteCodeHere"
+            autocomplete="off"
+          />
+        </div>
 
- <div id="dashboard" class="hidden">
+        <div class="actions">
+          <button id="resolveBtn" class="btn-neon" type="button">Get GC Name &amp; JID</button>
+          <button id="copyBtn" class="btn-sec" type="button">Copy JID</button>
+          <button id="loadTargetBtn" class="btn-sec" type="button">Send to GC</button>
+        </div>
 
-  <div class="card">
-   <div class="label">WHATSAPP CONNECTION</div>
-   <div id="connection" class="sub">Checking...</div>
+        <div id="lookupBox" class="output muted">
+          Paste a group link above to inspect its name and JID.
+        </div>
+      </section>
 
-   <div class="label">PHONE NUMBER</div>
-   <input id="phone" type="tel"
-    placeholder="2348012345678">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Direct Message Sender</h2>
+          <span class="tag">Dispatch</span>
+        </div>
+        <p class="panel-sub">
+          Send a standard text message to a resolved <code>@g.us</code> group JID or direct contact.
+        </p>
 
-   <button id="pairButton" onclick="generateCode()">
-    GENERATE PAIRING CODE
-   </button>
+        <div>
+          <label for="targetInput">Target JID or Phone Number</label>
+          <input
+            id="targetInput"
+            type="text"
+            placeholder="120363012345678901@g.us"
+            autocomplete="off"
+          />
+        </div>
 
-   <div id="pairCode" class="code hidden"></div>
-   <div id="pairResult" class="result">
-    Waiting for pairing.
-   </div>
+        <div>
+          <label for="messageInput">Message</label>
+          <textarea
+            id="messageInput"
+            placeholder="Type your message..."
+          ></textarea>
+        </div>
 
-   <button class="secondary" onclick="refreshStatus()">
-    REFRESH CONNECTION
-   </button>
+        <div class="actions">
+          <button id="sendBtn" class="btn-neon" type="button">Send Message</button>
+        </div>
+
+        <div id="sendBox" class="output muted">
+          Ready. Ensure your WhatsApp session shows connected.
+        </div>
+      </section>
+    </main>
   </div>
 
-  <div class="card">
-   <div class="label">TARGET</div>
-   <input id="target"
-    placeholder="Authorized group or individual JID">
+  <div id="toast" class="toast"></div>
 
-   <div class="label">MESSAGE</div>
-   <textarea id="message" maxlength="2000"
-    placeholder="Enter a normal message..."></textarea>
+  <script>
+    let currentGroup = null;
 
-   <button id="sendButton" onclick="sendMessage()">
-    SEND MESSAGE
-   </button>
+    const statusLed = document.getElementById("statusLed");
+    const statusText = document.getElementById("statusText");
+    const lookupBox = document.getElementById("lookupBox");
+    const sendBox = document.getElementById("sendBox");
+    const toastEl = document.getElementById("toast");
 
-   <div class="result" id="sendResult">
-    Waiting for operation...
-   </div>
-  </div>
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 2200);
+    }
 
-  <div class="card">
-   <div class="label">LAST OPERATION</div>
-   <div class="result" id="lastOperation">
-    No operations recorded.
-   </div>
-  </div>
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
- </div>
+    async function checkStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        const isLive = Boolean(data.connected);
+        statusLed.className = "led " + (isLive ? "live" : "down");
+        statusText.textContent = isLive ? "Connected" : "Disconnected";
+      } catch {
+        statusLed.className = "led down";
+        statusText.textContent = "Offline";
+      }
+    }
 
- <div class="footer">BLANK OS · SYSTEM INTERFACE</div>
-</div>
+    document.getElementById("syncBtn").addEventListener("click", async () => {
+      await checkStatus();
+      showToast("Status synced");
+    });
 
-<script>
-let adminKey = "";
-let pairingInProgress = false;
+    document.getElementById("resolveBtn").addEventListener("click", async () => {
+      const link = document.getElementById("inviteInput").value.trim();
+      if (!link) {
+        lookupBox.innerHTML = '<span class="err">Paste a WhatsApp group invite link first.</span>';
+        return;
+      }
 
-async function api(url, options = {}) {
- return fetch(url, {
-  ...options,
-  headers: {
-   "Content-Type":"application/json",
-   "x-admin-key":adminKey,
-   ...(options.headers || {})
-  }
- });
-}
+      lookupBox.innerHTML = '<span class="muted">Resolving group metadata...</span>';
+      currentGroup = null;
 
-async function login() {
- const key = document.getElementById("adminKey").value;
- const result = document.getElementById("loginResult");
+      try {
+        const res = await fetch("/api/lookup-group", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ link })
+        });
+        const data = await res.json();
 
- if (!key) {
-  result.textContent = "Enter administrator key.";
-  return;
- }
+        if (!res.ok || !data.success || !data.jid) {
+          lookupBox.innerHTML = `<span class="err">${escapeHtml(data.message || "Could not resolve group link.")}</span>`;
+          return;
+        }
 
- adminKey = key;
+        currentGroup = {
+          name: data.name || "Unknown Group",
+          jid: data.jid,
+          size: data.size
+        };
 
- try {
-  const response = await api("/api/status");
-  const data = await response.json();
+        lookupBox.innerHTML = `
+          <div class="meta-row">
+            <span class="meta-key">Status</span>
+            <span class="meta-val ok">Resolved</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">GC Name</span>
+            <span class="meta-val">${escapeHtml(currentGroup.name)}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">Group JID</span>
+            <span class="meta-val">${escapeHtml(currentGroup.jid)}</span>
+          </div>
+          ${currentGroup.size != null ? `
+          <div class="meta-row">
+            <span class="meta-key">Members</span>
+            <span class="meta-val">${escapeHtml(currentGroup.size)}</span>
+          </div>` : ""}
+        `;
+      } catch {
+        lookupBox.innerHTML = '<span class="err">Network error while looking up group.</span>';
+      }
+    });
 
-  if (!response.ok) throw new Error(data.message);
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!currentGroup?.jid) {
+        showToast("Resolve a group JID first");
+        return;
+      }
+      await navigator.clipboard.writeText(currentGroup.jid);
+      showToast("Group JID copied");
+    });
 
-  document.getElementById("dashboard").classList.remove("hidden");
-  result.textContent = "Authentication successful.";
-  await refreshStatus();
- } catch(error) {
-  adminKey = "";
-  result.textContent = error.message || "Connection failed.";
- }
-}
+    document.getElementById("loadTargetBtn").addEventListener("click", () => {
+      if (!currentGroup?.jid) {
+        showToast("Resolve a group JID first");
+        return;
+      }
+      document.getElementById("targetInput").value = currentGroup.jid;
+      document.getElementById("messageInput").focus();
+      showToast("Loaded GC JID into sender");
+    });
 
-async function generateCode() {
- const phone = document.getElementById("phone").value.trim();
- const result = document.getElementById("pairResult");
- const button = document.getElementById("pairButton");
- const codeDisplay = document.getElementById("pairCode");
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      const target = document.getElementById("targetInput").value.trim();
+      const message = document.getElementById("messageInput").value.trim();
 
- if (!/^[1-9][0-9]{7,14}$/.test(phone)) {
-  result.textContent = "Enter a valid number with country code, digits only.";
-  return;
- }
+      if (!target || !message) {
+        sendBox.innerHTML = '<span class="err">Both Target JID and Message are required.</span>';
+        return;
+      }
 
- if (pairingInProgress) return;
+      sendBox.innerHTML = '<span class="muted">Sending message...</span>';
 
- pairingInProgress = true;
- button.disabled = true;
- button.textContent = "GENERATING...";
- codeDisplay.classList.add("hidden");
+      try {
+        const res = await fetch("/api/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target, message })
+        });
+        const data = await res.json();
 
- try {
-  const response = await api("/api/pair", {
-   method:"POST",
-   body:JSON.stringify({phone})
-  });
+        if (!res.ok || !data.success) {
+          sendBox.innerHTML = `<span class="err">${escapeHtml(data.message || "Send failed.")}</span>`;
+          return;
+        }
 
-  const data = await response.json();
+        sendBox.innerHTML = `
+          <div class="meta-row">
+            <span class="meta-key">Delivery</span>
+            <span class="meta-val ok">Sent</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">Message ID</span>
+            <span class="meta-val">${escapeHtml(data.messageId || "N/A")}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">Latency</span>
+            <span class="meta-val">${escapeHtml(data.latency ?? 0)} ms</span>
+          </div>
+        `;
+      } catch {
+        sendBox.innerHTML = '<span class="err">Network error while sending message.</span>';
+      }
+    });
 
-  if (!response.ok || !data.success) {
-   throw new Error(data.message || "Pairing failed.");
-  }
-
-  codeDisplay.textContent = data.pairingCode;
-  codeDisplay.classList.remove("hidden");
-
-  result.textContent =
-   "Code generated. On your own WhatsApp, open Linked Devices, choose Link with phone number and enter this code. Do not share it.";
-
- } catch(error) {
-  result.textContent = error.message;
- } finally {
-  pairingInProgress = false;
-  button.disabled = false;
-  button.textContent = "GENERATE PAIRING CODE";
-  await refreshStatus();
- }
-}
-
-async function refreshStatus() {
- try {
-  const response = await api("/api/status");
-  const data = await response.json();
-
-  if (!response.ok) throw new Error(data.message);
-
-  const connection = document.getElementById("connection");
-
-  connection.textContent = data.connected
-   ? "● CONNECTED"
-   : data.connecting ? "● CONNECTING" : "● DISCONNECTED";
-
-  connection.className =
-   data.connected ? "green" : "red";
-
-  document.getElementById("lastOperation").textContent =
-   data.lastOperation
-    ? JSON.stringify(data.lastOperation, null, 2)
-    : "No operations recorded.";
-
- } catch(error) {
-  document.getElementById("connection").textContent =
-   "Backend unavailable";
- }
-}
-
-async function sendMessage() {
- const target = document.getElementById("target").value.trim();
- const message = document.getElementById("message").value.trim();
- const result = document.getElementById("sendResult");
- const button = document.getElementById("sendButton");
-
- if (!target || !message) {
-  result.textContent = "Enter a target and message.";
-  return;
- }
-
- button.disabled = true;
- button.textContent = "SENDING...";
-
- try {
-  const response = await api("/api/send", {
-   method:"POST",
-   body:JSON.stringify({target,message})
-  });
-
-  const data = await response.json();
-
-  if (!response.ok || !data.success) {
-   throw new Error(data.message || "Sending failed.");
-  }
-
-  result.textContent =
-   "ACCEPTED BY WHATSAPP\n" +
-   "Target: " + target + "\n" +
-   "Message ID: " + data.messageId + "\n" +
-   "Latency: " + data.latency + " ms\n" +
-   "Time: " + new Date(data.time).toLocaleString();
-
-  await refreshStatus();
-
- } catch(error) {
-  result.textContent = "FAILED\n" + error.message;
- } finally {
-  button.disabled = false;
-  button.textContent = "SEND MESSAGE";
- }
-}
-
-setInterval(() => {
- if (adminKey) refreshStatus();
-}, 10000);
-</script>
+    checkStatus();
+  </script>
 </body>
 </html>
