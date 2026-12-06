@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C8 CORE // Control Console</title>
+  <title>C8 CORE</title>
   <style>
     :root {
       --bg-img: url("https://i.ibb.co/nMjxdHqM/IMG-20261205-123403-200.jpg");
-      --glass: rgba(8, 13, 26, 0.76);
-      --glass-dark: rgba(5, 9, 18, 0.9);
-      --border: rgba(125, 211, 252, 0.24);
+      --glass: rgba(8, 13, 26, 0.72);
+      --glass-dark: rgba(5, 9, 18, 0.85);
+      --border: rgba(125, 211, 252, 0.25);
       --border-glow: rgba(34, 211, 238, 0.55);
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #cbd5e1;
       --cyan: #22d3ee;
       --violet: #a855f7;
       --ok: #22c55e;
@@ -29,31 +29,26 @@
       min-height: 100vh;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      background-color: #04070f;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.18), transparent 45%),
-        linear-gradient(180deg, rgba(4, 7, 15, 0.62) 0%, rgba(4, 7, 15, 0.88) 100%),
-        var(--bg-img);
+      background-color: #050811;
+      background-image: var(--bg-img);
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      padding: 18px 14px 36px;
+      padding: 12px 10px 24px;
     }
 
-    /* Admin Password Gate */
+    /* Admin Gate */
     .gate-screen {
       position: fixed;
       inset: 0;
       z-index: 100;
       display: grid;
       place-items: center;
-      padding: 18px;
-      background:
-        linear-gradient(180deg, rgba(4, 7, 15, 0.78) 0%, rgba(4, 7, 15, 0.94) 100%),
-        var(--bg-img);
+      padding: 14px;
+      background-color: #050811;
+      background-image: var(--bg-img);
       background-size: cover;
       background-position: center;
-      backdrop-filter: blur(14px);
     }
 
     .gate-screen.hidden {
@@ -62,26 +57,20 @@
 
     .gate-card {
       width: 100%;
-      max-width: 390px;
+      max-width: 310px;
       background: var(--glass);
-      backdrop-filter: blur(20px);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      border-radius: 16px;
+      padding: 16px 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
       text-align: center;
     }
 
-    .gate-card .orbit-stage {
-      margin: 0 auto 2px;
-    }
-
-    /* Main Dashboard (hidden until unlocked) */
     .shell {
-      max-width: 960px;
+      max-width: 780px;
       margin: 0 auto;
     }
 
@@ -95,62 +84,58 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 10px 14px 16px;
+      padding: 4px 8px 10px;
     }
 
     .orbit-stage {
       position: relative;
-      width: 108px;
-      height: 108px;
+      width: 76px;
+      height: 76px;
       display: grid;
       place-items: center;
-      margin-bottom: 8px;
+      margin: 0 auto 4px;
     }
 
     .orbit-ring {
       position: absolute;
-      inset: 4px;
+      inset: 2px;
       border-radius: 50%;
       border: 1.5px solid transparent;
       border-top-color: var(--cyan);
-      border-right-color: rgba(34, 211, 238, 0.35);
       animation: spinCW 5.5s linear infinite;
     }
 
     .orbit-ring.ring-two {
-      inset: 14px;
+      inset: 9px;
       border-top-color: transparent;
       border-bottom-color: var(--violet);
-      border-left-color: rgba(168, 85, 247, 0.45);
       animation: spinCCW 8s linear infinite;
     }
 
     .orbit-dot {
       position: absolute;
-      top: 1px;
+      top: 0;
       left: 50%;
-      width: 7px;
-      height: 7px;
-      margin-left: -3.5px;
+      width: 5px;
+      height: 5px;
+      margin-left: -2.5px;
       border-radius: 50%;
       background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan);
     }
 
     .orbit-core {
       position: relative;
       z-index: 2;
-      width: 70px;
-      height: 70px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: rgba(8, 13, 26, 0.9);
+      background: rgba(8, 13, 26, 0.85);
       border: 1px solid var(--border-glow);
-      box-shadow: 0 0 26px rgba(34, 211, 238, 0.25);
       font-weight: 900;
-      font-size: 1rem;
-      letter-spacing: 0.06em;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
       color: var(--cyan);
     }
 
@@ -163,94 +148,85 @@
     }
 
     .hero-title {
-      font-size: 1.4rem;
+      font-size: 1rem;
       font-weight: 900;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
     }
 
     .top-bar {
-      margin-top: 10px;
+      margin-top: 6px;
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 7px 12px;
+      gap: 6px;
+      padding: 5px 10px;
       border-radius: 999px;
       background: var(--glass);
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      font-size: 0.82rem;
+      font-size: 0.74rem;
       font-weight: 600;
     }
 
     .led {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--muted);
     }
 
-    .led.live {
-      background: var(--ok);
-      box-shadow: 0 0 10px var(--ok);
-    }
+    .led.live { background: var(--ok); }
+    .led.down { background: var(--err); }
 
-    .led.down {
-      background: var(--err);
-      box-shadow: 0 0 10px var(--err);
-    }
-
-    /* Single Page Grid */
+    /* Compact Single Page Grid */
     .single-page {
-      margin-top: 14px;
+      margin-top: 8px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
     }
 
     .card {
       background: var(--glass);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+      gap: 8px;
     }
 
     .card h2 {
-      font-size: 1rem;
+      font-size: 0.88rem;
       font-weight: 800;
     }
 
     .desc {
-      font-size: 0.82rem;
+      font-size: 0.73rem;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.35;
     }
 
     label {
       display: block;
       text-align: left;
-      font-size: 0.76rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      color: #cbd5e1;
-      margin-bottom: 5px;
+      color: var(--muted);
+      margin-bottom: 3px;
     }
 
     input,
     textarea {
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 11px;
-      border: 1px solid rgba(148, 163, 184, 0.24);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
       background: var(--glass-dark);
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       outline: none;
     }
 
@@ -260,13 +236,13 @@
     }
 
     textarea {
-      min-height: 92px;
+      min-height: 64px;
       resize: vertical;
     }
 
     .row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -274,17 +250,12 @@
       border: none;
       cursor: pointer;
       font-weight: 700;
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.97);
     }
 
     .pill-btn {
-      padding: 5px 11px;
+      padding: 4px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.7rem;
       color: var(--text);
       background: rgba(30, 41, 59, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.25);
@@ -297,9 +268,9 @@
     }
 
     .action {
-      padding: 10px 15px;
-      border-radius: 11px;
-      font-size: 0.85rem;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.76rem;
     }
 
     .btn-go {
@@ -314,30 +285,30 @@
     }
 
     .box {
-      padding: 12px;
-      border-radius: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
       background: var(--glass-dark);
       border: 1px solid rgba(148, 163, 184, 0.18);
-      font-size: 0.83rem;
-      line-height: 1.5;
+      font-size: 0.75rem;
+      line-height: 1.4;
       word-break: break-word;
     }
 
     .code-out {
-      margin-top: 6px;
-      padding: 11px;
-      border-radius: 10px;
+      margin-top: 4px;
+      padding: 8px;
+      border-radius: 8px;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.2rem;
+      font-size: 1rem;
       font-weight: 900;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.18em;
       color: var(--cyan);
       background: rgba(34, 211, 238, 0.1);
       border: 1px dashed rgba(34, 211, 238, 0.5);
     }
 
-    /* Other Tools Modal / Inspector */
+    /* Other Tools Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -345,9 +316,8 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      background: rgba(2, 5, 12, 0.78);
-      backdrop-filter: blur(8px);
+      padding: 12px;
+      background: rgba(2, 5, 12, 0.72);
     }
 
     .modal-backdrop.open {
@@ -356,43 +326,41 @@
 
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 360px;
       background: var(--glass);
-      backdrop-filter: blur(20px);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      gap: 8px;
     }
 
     .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
     }
 
     .tool-item {
-      padding: 12px 14px;
-      border-radius: 12px;
+      padding: 9px 10px;
+      border-radius: 9px;
       background: var(--glass-dark);
       border: 1px solid rgba(148, 163, 184, 0.18);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      font-size: 0.78rem;
     }
 
     .soon-tag {
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
       color: var(--cyan);
       background: rgba(34, 211, 238, 0.12);
       border: 1px solid rgba(34, 211, 238, 0.35);
@@ -405,30 +373,28 @@
 
     .toast {
       position: fixed;
-      bottom: 18px;
-      right: 18px;
-      padding: 10px 15px;
-      border-radius: 11px;
-      background: rgba(5, 9, 18, 0.94);
+      bottom: 12px;
+      right: 12px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: rgba(5, 9, 18, 0.92);
       border: 1px solid var(--cyan);
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.75rem;
       font-weight: 700;
       opacity: 0;
-      transform: translateY(8px);
       pointer-events: none;
-      transition: all 0.2s ease;
+      transition: opacity 0.2s ease;
       z-index: 120;
     }
 
     .toast.show {
       opacity: 1;
-      transform: translateY(0);
     }
   </style>
 </head>
 <body>
-  <!-- Step 1: Admin Key Authentication Gate Before Entering Page -->
+  <!-- Admin Password Gate -->
   <div id="gateScreen" class="gate-screen">
     <div class="gate-card">
       <div class="orbit-stage" aria-hidden="true">
@@ -437,24 +403,24 @@
         <div class="orbit-core">C8</div>
       </div>
       <div class="hero-title">C8 CORE</div>
-      <p class="desc">Enter Admin Key to unlock the console.</p>
+      <p class="desc">Enter admin key to continue.</p>
 
       <div>
         <label for="gateKeyInput">Admin Key</label>
         <input
           id="gateKeyInput"
           type="password"
-          placeholder="Enter admin key"
+          placeholder="Admin key"
           autocomplete="off"
         />
       </div>
 
-      <button id="unlockBtn" class="action btn-go" type="button">Unlock Console</button>
+      <button id="unlockBtn" class="action btn-go" type="button">Unlock</button>
       <div id="gateMsg" class="desc err"></div>
     </div>
   </div>
 
-  <!-- Step 2: Main Single-Page C8 CORE Console -->
+  <!-- Compact Single-Page Dashboard -->
   <div id="mainShell" class="shell locked">
     <header class="orbital-hero">
       <div class="orbit-stage" aria-hidden="true">
@@ -474,72 +440,53 @@
     </header>
 
     <main class="single-page">
-      <!-- Phone Pairing -->
       <section class="card">
         <h2>Phone Pairing</h2>
-        <p class="desc">Enter your phone number with country code to generate a pairing code.</p>
+        <p class="desc">Number with country code.</p>
 
         <div>
-          <label for="phoneInput">Phone Number (Digits + Country Code)</label>
-          <input
-            id="phoneInput"
-            type="tel"
-            inputmode="numeric"
-            placeholder="2348012345678"
-            autocomplete="off"
-          />
+          <label for="phoneInput">Phone Number</label>
+          <input id="phoneInput" type="tel" inputmode="numeric" placeholder="2348012345678" autocomplete="off" />
         </div>
 
         <div class="row">
-          <button id="pairBtn" class="action btn-go" type="button">Pair Device</button>
+          <button id="pairBtn" class="action btn-go" type="button">Pair</button>
           <button id="copyCodeBtn" class="action btn-alt" type="button">Copy Code</button>
         </div>
 
-        <div id="pairBox" class="box muted">Ready to pair.</div>
+        <div id="pairBox" class="box muted">Ready.</div>
       </section>
 
-      <!-- Group Link Resolver -->
       <section class="card">
         <h2>Group Link Resolver</h2>
-        <p class="desc">Paste any group invite link to fetch its exact group name and <code>@g.us</code> JID.</p>
+        <p class="desc">Get group name &amp; JID from link.</p>
 
         <div>
-          <label for="linkInput">WhatsApp Group Link</label>
-          <input
-            id="linkInput"
-            type="text"
-            placeholder="https://chat.whatsapp.com/..."
-            autocomplete="off"
-          />
+          <label for="linkInput">Group Link</label>
+          <input id="linkInput" type="text" placeholder="https://chat.whatsapp.com/..." autocomplete="off" />
         </div>
 
         <div class="row">
-          <button id="lookupBtn" class="action btn-go" type="button">Get JID &amp; Name</button>
-          <button id="copyJidBtn" class="action btn-alt" type="button">Copy JID</button>
-          <button id="useJidBtn" class="action btn-alt" type="button">Use JID</button>
+          <button id="lookupBtn" class="action btn-go" type="button">Get JID</button>
+          <button id="copyJidBtn" class="action btn-alt" type="button">Copy</button>
+          <button id="useJidBtn" class="action btn-alt" type="button">Use</button>
         </div>
 
-        <div id="lookupBox" class="box muted">No group checked yet.</div>
+        <div id="lookupBox" class="box muted">No group yet.</div>
       </section>
 
-      <!-- Send Message -->
       <section class="card">
         <h2>Send Message</h2>
-        <p class="desc">Send a standard message to a group JID or phone number.</p>
+        <p class="desc">Send text to group JID or number.</p>
 
         <div>
-          <label for="targetInput">Target JID or Number</label>
-          <input
-            id="targetInput"
-            type="text"
-            placeholder="1203630...@g.us"
-            autocomplete="off"
-          />
+          <label for="targetInput">Target</label>
+          <input id="targetInput" type="text" placeholder="1203630...@g.us" autocomplete="off" />
         </div>
 
         <div>
           <label for="msgInput">Message</label>
-          <textarea id="msgInput" placeholder="Write message..."></textarea>
+          <textarea id="msgInput" placeholder="Message..."></textarea>
         </div>
 
         <div class="row">
@@ -551,36 +498,23 @@
     </main>
   </div>
 
-  <!-- Other Tools Inspector Modal -->
-  <div id="toolsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="toolsTitle">
+  <!-- Other Tools Modal -->
+  <div id="toolsModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 id="toolsTitle">Other Tools</h2>
+        <h2>Other Tools</h2>
         <button id="closeToolsBtn" class="pill-btn" type="button">Close</button>
       </div>
-      <p class="desc">Additional C8 CORE modules under development.</p>
-
       <div class="tool-item">
-        <div>
-          <strong>Broadcast Sender</strong>
-          <div class="desc">Send messages across saved group lists.</div>
-        </div>
+        <span>Broadcast</span>
         <span class="soon-tag">Coming Soon</span>
       </div>
-
       <div class="tool-item">
-        <div>
-          <strong>Group Directory</strong>
-          <div class="desc">Save and organize resolved group JIDs.</div>
-        </div>
+        <span>Group Directory</span>
         <span class="soon-tag">Coming Soon</span>
       </div>
-
       <div class="tool-item">
-        <div>
-          <strong>Scheduled Tasks</strong>
-          <div class="desc">Automated timed messages and session alerts.</div>
-        </div>
+        <span>Scheduled Tasks</span>
         <span class="soon-tag">Coming Soon</span>
       </div>
     </div>
@@ -592,10 +526,12 @@
     let adminKey = "";
     let activeCode = "";
     let resolvedGroup = null;
+    let isUnlocking = false;
 
     const gateScreen = document.getElementById("gateScreen");
     const gateKeyInput = document.getElementById("gateKeyInput");
     const gateMsg = document.getElementById("gateMsg");
+    const unlockBtn = document.getElementById("unlockBtn");
     const mainShell = document.getElementById("mainShell");
     const toolsModal = document.getElementById("toolsModal");
 
@@ -610,7 +546,7 @@
       toast.textContent = msg;
       toast.classList.add("show");
       clearTimeout(notify._t);
-      notify._t = setTimeout(() => toast.classList.remove("show"), 2000);
+      notify._t = setTimeout(() => toast.classList.remove("show"), 1800);
     }
 
     function esc(v) {
@@ -628,22 +564,44 @@
       };
     }
 
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function unlockDashboard() {
+      if (isUnlocking) return;
       const candidate = gateKeyInput.value.trim();
+
       if (!candidate) {
-        gateMsg.textContent = "Please enter the admin key.";
+        gateMsg.textContent = "Access denied: enter admin key.";
         return;
       }
 
-      gateMsg.textContent = "Verifying...";
+      isUnlocking = true;
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = "Checking...";
+      gateMsg.textContent = "";
+
       try {
-        const res = await fetch("/api/status", {
+        const res = await fetchWithTimeout("/api/status", {
           headers: { "x-api-key": candidate }
         });
-        const data = await res.json();
 
-        if (!res.ok) {
-          gateMsg.textContent = data.message || "Invalid admin key.";
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
+        }
+
+        if (res.status === 401 || !res.ok) {
+          gateMsg.textContent = data.message || "Access denied: invalid admin key.";
           return;
         }
 
@@ -652,12 +610,18 @@
         gateScreen.classList.add("hidden");
         mainShell.classList.remove("locked");
         applyStatus(data);
-      } catch {
-        gateMsg.textContent = "Could not reach server.";
+      } catch (err) {
+        gateMsg.textContent = err?.name === "AbortError"
+          ? "Request timed out. Server may be waking up—try again."
+          : "Access denied: server error.";
+      } finally {
+        isUnlocking = false;
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = "Unlock";
       }
     }
 
-    document.getElementById("unlockBtn").addEventListener("click", unlockDashboard);
+    unlockBtn.addEventListener("click", unlockDashboard);
     gateKeyInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") unlockDashboard();
     });
@@ -665,6 +629,7 @@
     document.getElementById("lockBtn").addEventListener("click", () => {
       adminKey = "";
       gateKeyInput.value = "";
+      gateMsg.textContent = "";
       mainShell.classList.add("locked");
       gateScreen.classList.remove("hidden");
     });
@@ -687,22 +652,22 @@
       statusText.textContent = live ? "Connected" : "Disconnected";
 
       if (live) {
-        pairBox.innerHTML = '<div class="ok">WhatsApp is connected.</div>';
+        pairBox.innerHTML = '<div class="ok">Connected.</div>';
       } else if (data.pairingCode && !activeCode) {
         activeCode = data.pairingCode;
-        pairBox.innerHTML = `<div class="muted">Pairing Code:</div><div class="code-out">${esc(activeCode)}</div>`;
+        pairBox.innerHTML = `<div class="muted">Code:</div><div class="code-out">${esc(activeCode)}</div>`;
       }
     }
 
     async function refreshStatus() {
       if (!adminKey) return;
       try {
-        const res = await fetch("/api/status", { headers: headers() });
-        const data = await res.json();
+        const res = await fetchWithTimeout("/api/status", { headers: headers() });
         if (res.status === 401) {
           document.getElementById("lockBtn").click();
           return;
         }
+        const data = await res.json();
         applyStatus(data);
       } catch {
         statusLed.className = "led down";
@@ -718,19 +683,19 @@
     document.getElementById("pairBtn").addEventListener("click", async () => {
       const phone = document.getElementById("phoneInput").value.replace(/\D/g, "");
       if (phone.length < 8 || phone.length > 15) {
-        pairBox.innerHTML = '<span class="err">Enter a valid phone number with country code.</span>';
+        pairBox.innerHTML = '<span class="err">Enter valid number with country code.</span>';
         return;
       }
 
-      pairBox.innerHTML = '<span class="muted">Generating pairing code...</span>';
+      pairBox.innerHTML = '<span class="muted">Requesting code...</span>';
       activeCode = "";
 
       try {
-        const res = await fetch("/api/pair", {
+        const res = await fetchWithTimeout("/api/pair", {
           method: "POST",
           headers: headers(),
           body: JSON.stringify({ phone })
-        });
+        }, 15000);
         const data = await res.json();
 
         if (!res.ok || !data.success) {
@@ -740,4 +705,101 @@
 
         if (data.alreadyConnected) {
           pairBox.innerHTML = '<div class="ok">Already connected.</div>';
-          await refreshS
+          await refreshStatus();
+          return;
+        }
+
+        activeCode = data.code || "";
+        pairBox.innerHTML = `
+          <div class="ok">Pairing Code</div>
+          <div class="code-out">${esc(activeCode)}</div>
+        `;
+      } catch {
+        pairBox.innerHTML = '<span class="err">Pairing timed out or failed.</span>';
+      }
+    });
+
+    document.getElementById("copyCodeBtn").addEventListener("click", async () => {
+      if (!activeCode) return notify("No code yet");
+      await navigator.clipboard.writeText(activeCode);
+      notify("Code copied");
+    });
+
+    document.getElementById("lookupBtn").addEventListener("click", async () => {
+      const link = document.getElementById("linkInput").value.trim();
+      if (!link) {
+        lookupBox.innerHTML = '<span class="err">Paste a group link first.</span>';
+        return;
+      }
+
+      lookupBox.innerHTML = '<span class="muted">Looking up...</span>';
+      resolvedGroup = null;
+
+      try {
+        const res = await fetchWithTimeout("/api/lookup-group", {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({ link })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success || !data.jid) {
+          lookupBox.innerHTML = `<span class="err">${esc(data.message || "Lookup failed.")}</span>`;
+          return;
+        }
+
+        resolvedGroup = { name: data.name || "Unknown Group", jid: data.jid, size: data.size };
+        lookupBox.innerHTML = `
+          <div><strong class="ok">Found</strong></div>
+          <div><strong>Name:</strong> ${esc(resolvedGroup.name)}</div>
+          <div><strong>JID:</strong> ${esc(resolvedGroup.jid)}</div>
+        `;
+      } catch {
+        lookupBox.innerHTML = '<span class="err">Lookup failed.</span>';
+      }
+    });
+
+    document.getElementById("copyJidBtn").addEventListener("click", async () => {
+      if (!resolvedGroup?.jid) return notify("Lookup group first");
+      await navigator.clipboard.writeText(resolvedGroup.jid);
+      notify("JID copied");
+    });
+
+    document.getElementById("useJidBtn").addEventListener("click", () => {
+      if (!resolvedGroup?.jid) return notify("Lookup group first");
+      document.getElementById("targetInput").value = resolvedGroup.jid;
+      notify("JID set");
+    });
+
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      const target = document.getElementById("targetInput").value.trim();
+      const message = document.getElementById("msgInput").value.trim();
+
+      if (!target || !message) {
+        sendBox.innerHTML = '<span class="err">Target and message required.</span>';
+        return;
+      }
+
+      sendBox.innerHTML = '<span class="muted">Sending...</span>';
+
+      try {
+        const res = await fetchWithTimeout("/api/send", {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({ target, message })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          sendBox.innerHTML = `<span class="err">${esc(data.message || "Send failed.")}</span>`;
+          return;
+        }
+
+        sendBox.innerHTML = `<div class="ok">Sent (${esc(data.latency ?? 0)} ms)</div>`;
+      } catch {
+        sendBox.innerHTML = '<span class="err">Send failed.</span>';
+      }
+    });
+  </script>
+</body>
+</html>
