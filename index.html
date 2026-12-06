@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C8_CORE // Pairing, Group Resolver &amp; Dispatch</title>
+  <title>C8 CORE // Orbital Dashboard</title>
   <style>
     :root {
       --bg-img: url("https://i.ibb.co/nMjxdHqM/IMG-20261205-123403-200.jpg");
-      --surface: rgba(10, 15, 29, 0.74);
-      --surface-elevated: rgba(15, 23, 42, 0.88);
-      --border: rgba(125, 211, 252, 0.22);
-      --border-strong: rgba(56, 189, 248, 0.48);
+      --glass: rgba(8, 13, 26, 0.72);
+      --glass-dark: rgba(5, 9, 18, 0.86);
+      --border: rgba(125, 211, 252, 0.24);
+      --border-glow: rgba(34, 211, 238, 0.55);
       --text: #f8fafc;
       --muted: #94a3b8;
       --cyan: #22d3ee;
       --violet: #a855f7;
       --ok: #22c55e;
-      --err: #f43f5e;
+      --err: #fb7185;
     }
 
     * {
@@ -29,117 +29,128 @@
       min-height: 100vh;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      background-color: #050811;
+      background-color: #04070f;
       background-image:
-        radial-gradient(circle at 15% 10%, rgba(34, 211, 238, 0.16), transparent 42%),
-        radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.18), transparent 45%),
-        linear-gradient(180deg, rgba(5, 8, 17, 0.66) 0%, rgba(5, 8, 17, 0.88) 100%),
+        radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.18), transparent 45%),
+        linear-gradient(180deg, rgba(4, 7, 15, 0.58) 0%, rgba(4, 7, 15, 0.86) 100%),
         var(--bg-img);
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      padding: 20px 16px 44px;
+      padding: 18px 14px 32px;
+      overflow-x: hidden;
     }
 
-    .container {
-      max-width: 1040px;
+    .shell {
+      max-width: 980px;
       margin: 0 auto;
     }
 
-    .header {
+    /* Top Orbital Sign */
+    .orbital-hero {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 18px 22px;
-      border-radius: 20px;
-      background: var(--surface);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      margin-bottom: 18px;
+      text-align: center;
+      padding: 14px 16px 18px;
+      margin-bottom: 14px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .logo {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+    .orbit-stage {
+      position: relative;
+      width: 112px;
+      height: 112px;
       display: grid;
       place-items: center;
+      margin-bottom: 8px;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      border-top-color: var(--cyan);
+      border-right-color: rgba(34, 211, 238, 0.35);
+      animation: spinClockwise 5.5s linear infinite;
+    }
+
+    .orbit-ring.ring-two {
+      inset: 14px;
+      border-top-color: transparent;
+      border-bottom-color: var(--violet);
+      border-left-color: rgba(168, 85, 247, 0.45);
+      animation: spinCounter 8s linear infinite;
+    }
+
+    .orbit-dot {
+      position: absolute;
+      top: 1px;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      margin-left: -3.5px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .orbit-core {
+      position: relative;
+      z-index: 2;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(8, 13, 26, 0.88);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.25);
       font-weight: 900;
       font-size: 1rem;
-      letter-spacing: 0.05em;
-      color: #041018;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
-      box-shadow: 0 0 24px rgba(34, 211, 238, 0.35);
-    }
-
-    .title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand h1 {
-      font-size: 1.3rem;
-      letter-spacing: 0.08em;
-      font-weight: 800;
-    }
-
-    .tag {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 3px 8px;
-      border-radius: 999px;
+      letter-spacing: 0.06em;
       color: var(--cyan);
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px solid rgba(34, 211, 238, 0.35);
     }
 
-    .brand p {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 2px;
+    @keyframes spinClockwise {
+      to { transform: rotate(360deg); }
     }
 
-    .status-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    @keyframes spinCounter {
+      to { transform: rotate(-360deg); }
     }
 
-    .status-badge {
+    .hero-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+    }
+
+    .status-bar {
+      margin-top: 8px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      background: var(--surface-elevated);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
     }
 
     .led {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--muted);
     }
 
     .led.live {
       background: var(--ok);
-      box-shadow: 0 0 12px var(--ok);
+      box-shadow: 0 0 10px var(--ok);
     }
 
     .led.down {
@@ -147,200 +158,242 @@
       box-shadow: 0 0 10px var(--err);
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
-      gap: 18px;
-    }
-
-    .panel {
-      background: var(--surface);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: border-color 0.2s ease;
-    }
-
-    .panel:hover {
-      border-color: var(--border-strong);
-    }
-
-    .panel-head {
+    /* Page Nav & Dots */
+    .nav-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
     }
 
-    .panel h2 {
-      font-size: 1.05rem;
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
     }
 
-    .panel-sub {
-      font-size: 0.84rem;
+    .tab-btn.active {
+      color: #041018;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-ind {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.35);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .dot-ind.active {
+      background: var(--cyan);
+      transform: scale(1.25);
+    }
+
+    /* Swipeable Pages Track */
+    .pager {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 16px;
+      scrollbar-width: none;
+    }
+
+    .pager::-webkit-scrollbar {
+      display: none;
+    }
+
+    .page {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .desc {
+      font-size: 0.82rem;
       color: var(--muted);
       line-height: 1.45;
     }
 
     label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: #cbd5e1;
-      margin-bottom: 6px;
-      letter-spacing: 0.02em;
+      margin-bottom: 5px;
     }
 
     input,
     textarea {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: var(--surface-elevated);
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: var(--glass-dark);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     input:focus,
     textarea:focus {
       border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
     }
 
     textarea {
-      min-height: 102px;
+      min-height: 92px;
       resize: vertical;
     }
 
-    .actions {
+    .row {
       display: flex;
+      gap: 8px;
       flex-wrap: wrap;
-      gap: 9px;
-      margin-top: 2px;
     }
 
-    button {
-      padding: 10px 16px;
-      border-radius: 12px;
+    button.action {
+      padding: 10px 15px;
+      border-radius: 11px;
       border: none;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
-    button:active {
+    button.action:active {
       transform: scale(0.97);
     }
 
-    .btn-neon {
+    .btn-go {
       color: #041018;
-      background: linear-gradient(135deg, var(--cyan), #67e8f9 55%, var(--violet));
-      box-shadow: 0 8px 22px rgba(34, 211, 238, 0.25);
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
     }
 
-    .btn-neon:hover {
-      filter: brightness(1.06);
-    }
-
-    .btn-sec {
+    .btn-alt {
       color: var(--text);
       background: rgba(30, 41, 59, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
-    .btn-sec:hover {
-      border-color: var(--cyan);
-    }
-
-    .output {
-      padding: 13px 14px;
-      border-radius: 13px;
-      background: rgba(6, 10, 20, 0.82);
+    .box {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--glass-dark);
       border: 1px solid rgba(148, 163, 184, 0.18);
-      font-size: 0.85rem;
-      line-height: 1.55;
+      font-size: 0.83rem;
+      line-height: 1.5;
       word-break: break-word;
     }
 
-    .code-display {
+    .code-out {
       margin-top: 6px;
-      padding: 12px;
-      border-radius: 11px;
+      padding: 11px;
+      border-radius: 10px;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 0.22em;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
       color: var(--cyan);
-      background: rgba(34, 211, 238, 0.08);
-      border: 1px dashed rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px dashed rgba(34, 211, 238, 0.5);
     }
 
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 4px 0;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    .soon-card {
+      grid-column: 1 / -1;
+      min-height: 260px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
 
-    .meta-row:last-child {
-      border-bottom: none;
+    .soon-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
     }
 
-    .meta-key {
-      color: var(--muted);
-      font-size: 0.8rem;
-      flex-shrink: 0;
-    }
-
-    .meta-val {
-      font-weight: 600;
-      text-align: right;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
-    }
-
-    .ok {
-      color: #4ade80;
-    }
-
-    .err {
-      color: #fb7185;
-    }
-
-    .muted {
-      color: var(--muted);
-    }
+    .ok { color: #4ade80; }
+    .err { color: var(--err); }
+    .muted { color: var(--muted); }
 
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.94);
+      bottom: 18px;
+      right: 18px;
+      padding: 10px 15px;
+      border-radius: 11px;
+      background: rgba(5, 9, 18, 0.94);
       border: 1px solid var(--cyan);
       color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(8px);
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 50;
+      transition: all 0.2s ease;
+      z-index: 40;
     }
 
     .toast.show {
@@ -350,125 +403,128 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div class="brand">
-        <div class="logo">C8</div>
-        <div>
-          <div class="title-row">
-            <h1>C8_CORE</h1>
-            <span class="tag">v7 Socket</span>
-          </div>
-          <p>WhatsApp Pairing, Group JID Resolver &amp; Message Console</p>
-        </div>
+  <div class="shell">
+    <!-- Top Orbital Sign -->
+    <header class="orbital-hero">
+      <div class="orbit-stage" aria-hidden="true">
+        <div class="orbit-ring"><span class="orbit-dot"></span></div>
+        <div class="orbit-ring ring-two"></div>
+        <div class="orbit-core">C8</div>
       </div>
-
-      <div class="status-wrap">
-        <div class="status-badge">
-          <span id="statusLed" class="led"></span>
-          <span id="statusText">Checking...</span>
-        </div>
-        <button id="syncBtn" class="btn-sec" type="button">Sync</button>
+      <div class="hero-title">C8 CORE</div>
+      <div class="status-bar">
+        <span id="statusLed" class="led"></span>
+        <span id="statusText">Checking...</span>
+        <button id="syncBtn" class="tab-btn" type="button">Sync</button>
       </div>
     </header>
 
-    <main class="grid">
-      <!-- 1. Phone Pairing -->
-      <section class="panel">
-        <div class="panel-head">
-          <h2>Phone Pairing</h2>
-          <span class="tag">Auth</span>
-        </div>
-        <p class="panel-sub">
-          Enter your WhatsApp number with country code (digits only) to generate a pairing code.
-        </p>
+    <!-- Swipe Navigation -->
+    <nav class="nav-strip" aria-label="Dashboard pages">
+      <div class="tabs">
+        <button class="tab-btn active" data-page="0" type="button">1. Core &amp; Pair</button>
+        <button class="tab-btn" data-page="1" type="button">2. Broadcast</button>
+        <button class="tab-btn" data-page="2" type="button">3. Groups</button>
+        <button class="tab-btn" data-page="3" type="button">4. Automations</button>
+      </div>
+      <div class="dots">
+        <button class="dot-ind active" data-page="0" type="button" aria-label="Page 1"></button>
+        <button class="dot-ind" data-page="1" type="button" aria-label="Page 2"></button>
+        <button class="dot-ind" data-page="2" type="button" aria-label="Page 3"></button>
+        <button class="dot-ind" data-page="3" type="button" aria-label="Page 4"></button>
+      </div>
+    </nav>
 
-        <div>
-          <label for="phoneInput">Phone Number (Country Code + Number)</label>
-          <input
-            id="phoneInput"
-            type="tel"
-            inputmode="numeric"
-            placeholder="2348012345678"
-            autocomplete="off"
-          />
+    <!-- Swipeable Pages -->
+    <main id="pager" class="pager">
+      <!-- Page 1: Active C8 CORE Tools -->
+      <section class="page">
+        <div class="card">
+          <h2>Admin &amp; Phone Pairing</h2>
+          <p class="desc">Admin key defaults to <code>REGENT105</code>. Enter phone number with country code to pair.</p>
+
+          <div>
+            <label for="adminKeyInput">Admin Key</label>
+            <input id="adminKeyInput" type="password" value="REGENT105" autocomplete="off" />
+          </div>
+
+          <div>
+            <label for="phoneInput">Phone Number (Digits + Country Code)</label>
+            <input id="phoneInput" type="tel" inputmode="numeric" placeholder="2348012345678" autocomplete="off" />
+          </div>
+
+          <div class="row">
+            <button id="pairBtn" class="action btn-go" type="button">Pair Device</button>
+            <button id="copyCodeBtn" class="action btn-alt" type="button">Copy Code</button>
+          </div>
+
+          <div id="pairBox" class="box muted">Ready to pair.</div>
         </div>
 
-        <div class="actions">
-          <button id="pairBtn" class="btn-neon" type="button">Pair</button>
-          <button id="copyCodeBtn" class="btn-sec" type="button">Copy Code</button>
-        </div>
-
-        <div id="pairBox" class="output muted">
-          Enter a phone number and click Pair to request a code.
-        </div>
-      </section>
-
-      <!-- 2. Group Link Resolver -->
-      <section class="panel">
-        <div class="panel-head">
+        <div class="card">
           <h2>Group Link Resolver</h2>
-          <span class="tag">GC → JID</span>
-        </div>
-        <p class="panel-sub">
-          Paste any WhatsApp group invite link to pull the exact group name and <code>@g.us</code> JID.
-        </p>
+          <p class="desc">Paste a group invite link to fetch its exact group name and <code>@g.us</code> JID.</p>
 
-        <div>
-          <label for="inviteInput">WhatsApp Group Invite Link</label>
-          <input
-            id="inviteInput"
-            type="text"
-            placeholder="https://chat.whatsapp.com/InviteCodeHere"
-            autocomplete="off"
-          />
-        </div>
+          <div>
+            <label for="linkInput">WhatsApp Group Link</label>
+            <input id="linkInput" type="text" placeholder="https://chat.whatsapp.com/..." autocomplete="off" />
+          </div>
 
-        <div class="actions">
-          <button id="resolveBtn" class="btn-neon" type="button">Get GC Name &amp; JID</button>
-          <button id="copyBtn" class="btn-sec" type="button">Copy JID</button>
-          <button id="loadTargetBtn" class="btn-sec" type="button">Send to GC</button>
+          <div class="row">
+            <button id="lookupBtn" class="action btn-go" type="button">Get JID &amp; Name</button>
+            <button id="copyJidBtn" class="action btn-alt" type="button">Copy JID</button>
+            <button id="useJidBtn" class="action btn-alt" type="button">Use JID</button>
+          </div>
+
+          <div id="lookupBox" class="box muted">No group checked yet.</div>
         </div>
 
-        <div id="lookupBox" class="output muted">
-          Paste a group link above to inspect its name and JID.
+        <div class="card">
+          <h2>Send Message</h2>
+          <p class="desc">Send a standard message to a group JID or phone number.</p>
+
+          <div>
+            <label for="targetInput">Target JID or Number</label>
+            <input id="targetInput" type="text" placeholder="1203630...@g.us" autocomplete="off" />
+          </div>
+
+          <div>
+            <label for="msgInput">Message</label>
+            <textarea id="msgInput" placeholder="Write message..."></textarea>
+          </div>
+
+          <div class="row">
+            <button id="sendBtn" class="action btn-go" type="button">Send</button>
+          </div>
+
+          <div id="sendBox" class="box muted">Idle.</div>
         </div>
       </section>
 
-      <!-- 3. Direct Message Sender -->
-      <section class="panel">
-        <div class="panel-head">
-          <h2>Direct Message Sender</h2>
-          <span class="tag">Dispatch</span>
+      <!-- Page 2: Coming Soon -->
+      <section class="page">
+        <div class="card soon-card">
+          <span class="soon-pill">Coming Soon</span>
+          <h2>Multi-Group Broadcast</h2>
+          <p class="desc">Queue and dispatch messages across multiple groups with custom pacing.</p>
         </div>
-        <p class="panel-sub">
-          Send a standard text message to a resolved <code>@g.us</code> group JID or direct contact.
-        </p>
+      </section>
 
-        <div>
-          <label for="targetInput">Target JID or Phone Number</label>
-          <input
-            id="targetInput"
-            type="text"
-            placeholder="120363012345678901@g.us"
-            autocomplete="off"
-          />
+      <!-- Page 3: Coming Soon -->
+      <section class="page">
+        <div class="card soon-card">
+          <span class="soon-pill">Coming Soon</span>
+          <h2>Group Directory &amp; Tools</h2>
+          <p class="desc">Manage saved groups, invite metadata, and quick targets in one place.</p>
         </div>
+      </section>
 
-        <div>
-          <label for="messageInput">Message</label>
-          <textarea
-            id="messageInput"
-            placeholder="Type your message..."
-          ></textarea>
-        </div>
-
-        <div class="actions">
-          <button id="sendBtn" class="btn-neon" type="button">Send Message</button>
-        </div>
-
-        <div id="sendBox" class="output muted">
-          Ready. Ensure your WhatsApp session shows connected.
+      <!-- Page 4: Coming Soon -->
+      <section class="page">
+        <div class="card soon-card">
+          <span class="soon-pill">Coming Soon</span>
+          <h2>Scheduled Tasks &amp; Logs</h2>
+          <p class="desc">Automated timed dispatches and live session activity logs.</p>
         </div>
       </section>
     </main>
@@ -477,49 +533,77 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    let currentPairingCode = "";
-    let currentGroup = null;
+    let activeCode = "";
+    let resolvedGroup = null;
 
+    const pager = document.getElementById("pager");
+    const tabButtons = [...document.querySelectorAll(".tab-btn[data-page]")];
+    const dotButtons = [...document.querySelectorAll(".dot-ind[data-page]")];
+    const adminKeyInput = document.getElementById("adminKeyInput");
     const statusLed = document.getElementById("statusLed");
     const statusText = document.getElementById("statusText");
     const pairBox = document.getElementById("pairBox");
     const lookupBox = document.getElementById("lookupBox");
     const sendBox = document.getElementById("sendBox");
-    const toastEl = document.getElementById("toast");
+    const toast = document.getElementById("toast");
 
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        toastEl.classList.remove("show");
-      }, 2200);
+    function notify(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => toast.classList.remove("show"), 2000);
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
+    function esc(v) {
+      return String(v ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    async function checkStatus() {
-      try {
-        const res = await fetch("/api/status");
-        const data = await res.json();
-        const isLive = Boolean(data.connected);
-        statusLed.className = "led " + (isLive ? "live" : "down");
-        statusText.textContent = isLive ? "Connected" : "Disconnected";
+    function apiHeaders() {
+      const key = adminKeyInput.value.trim() || "REGENT105";
+      return {
+        "Content-Type": "application/json",
+        "x-api-key": key
+      };
+    }
 
-        if (isLive) {
-          pairBox.innerHTML = '<div class="ok">WhatsApp session is connected.</div>';
-        } else if (data.pairingCode && !currentPairingCode) {
-          currentPairingCode = data.pairingCode;
-          pairBox.innerHTML = `
-            <div class="muted">Active Pairing Code:</div>
-            <div class="code-display">${escapeHtml(currentPairingCode)}</div>
-          `;
+    function setActivePage(idx) {
+      const pageWidth = pager.clientWidth;
+      pager.scrollTo({ left: idx * pageWidth, behavior: "smooth" });
+      tabButtons.forEach((b) => b.classList.toggle("active", Number(b.dataset.page) === idx));
+      dotButtons.forEach((d) => d.classList.toggle("active", Number(d.dataset.page) === idx));
+    }
+
+    tabButtons.forEach((b) => b.addEventListener("click", () => setActivePage(Number(b.dataset.page))));
+    dotButtons.forEach((d) => d.addEventListener("click", () => setActivePage(Number(d.dataset.page))));
+
+    pager.addEventListener("scroll", () => {
+      const idx = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
+      tabButtons.forEach((b) => b.classList.toggle("active", Number(b.dataset.page) === idx));
+      dotButtons.forEach((d) => d.classList.toggle("active", Number(d.dataset.page) === idx));
+    });
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch("/api/status", { headers: apiHeaders() });
+        const data = await res.json();
+        if (!res.ok) {
+          statusLed.className = "led down";
+          statusText.textContent = data.message || "Auth required";
+          return;
+        }
+        const live = Boolean(data.connected);
+        statusLed.className = "led " + (live ? "live" : "down");
+        statusText.textContent = live ? "Connected" : "Disconnected";
+
+        if (live) {
+          pairBox.innerHTML = '<div class="ok">WhatsApp is connected.</div>';
+        } else if (data.pairingCode && !activeCode) {
+          activeCode = data.pairingCode;
+          pairBox.innerHTML = `<div class="muted">Pairing Code:</div><div class="code-out">${esc(activeCode)}</div>`;
         }
       } catch {
         statusLed.className = "led down";
@@ -528,183 +612,79 @@
     }
 
     document.getElementById("syncBtn").addEventListener("click", async () => {
-      await checkStatus();
-      showToast("Status synced");
+      await refreshStatus();
+      notify("Synced");
     });
 
     document.getElementById("pairBtn").addEventListener("click", async () => {
-      const rawPhone = document.getElementById("phoneInput").value.trim();
-      const phone = rawPhone.replace(/\D/g, "");
-
+      const phone = document.getElementById("phoneInput").value.replace(/\D/g, "");
       if (phone.length < 8 || phone.length > 15) {
-        pairBox.innerHTML = '<span class="err">Enter a valid phone number with country code (8-15 digits).</span>';
+        pairBox.innerHTML = '<span class="err">Enter a valid phone number with country code.</span>';
         return;
       }
 
-      pairBox.innerHTML = '<span class="muted">Requesting pairing code...</span>';
-      currentPairingCode = "";
+      pairBox.innerHTML = '<span class="muted">Generating pairing code...</span>';
+      activeCode = "";
 
       try {
         const res = await fetch("/api/pair", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: apiHeaders(),
           body: JSON.stringify({ phone })
         });
         const data = await res.json();
 
         if (!res.ok || !data.success) {
-          pairBox.innerHTML = `<span class="err">${escapeHtml(data.message || "Pairing request failed.")}</span>`;
+          pairBox.innerHTML = `<span class="err">${esc(data.message || "Pairing failed.")}</span>`;
           return;
         }
 
         if (data.alreadyConnected) {
-          pairBox.innerHTML = '<div class="ok">WhatsApp is already connected.</div>';
-          await checkStatus();
+          pairBox.innerHTML = '<div class="ok">Already connected.</div>';
+          await refreshStatus();
           return;
         }
 
-        if (!data.code) {
-          pairBox.innerHTML = '<span class="err">No pairing code returned by server.</span>';
-          return;
-        }
-
-        currentPairingCode = data.code;
+        activeCode = data.code || "";
         pairBox.innerHTML = `
           <div class="ok">Pairing Code Ready</div>
-          <div class="muted">Enter this code in WhatsApp → Linked Devices → Link with phone number:</div>
-          <div class="code-display">${escapeHtml(currentPairingCode)}</div>
+          <div class="muted">Enter in WhatsApp → Linked Devices → Link with phone number:</div>
+          <div class="code-out">${esc(activeCode)}</div>
         `;
       } catch {
-        pairBox.innerHTML = '<span class="err">Network error while requesting pairing code.</span>';
+        pairBox.innerHTML = '<span class="err">Network error during pairing.</span>';
       }
     });
 
     document.getElementById("copyCodeBtn").addEventListener("click", async () => {
-      if (!currentPairingCode) {
-        showToast("Generate a pairing code first");
-        return;
-      }
-      await navigator.clipboard.writeText(currentPairingCode);
-      showToast("Pairing code copied");
+      if (!activeCode) return notify("No pairing code yet");
+      await navigator.clipboard.writeText(activeCode);
+      notify("Pairing code copied");
     });
 
-    document.getElementById("resolveBtn").addEventListener("click", async () => {
-      const link = document.getElementById("inviteInput").value.trim();
+    document.getElementById("lookupBtn").addEventListener("click", async () => {
+      const link = document.getElementById("linkInput").value.trim();
       if (!link) {
-        lookupBox.innerHTML = '<span class="err">Paste a WhatsApp group invite link first.</span>';
+        lookupBox.innerHTML = '<span class="err">Paste a group link first.</span>';
         return;
       }
 
-      lookupBox.innerHTML = '<span class="muted">Resolving group metadata...</span>';
-      currentGroup = null;
+      lookupBox.innerHTML = '<span class="muted">Fetching group details...</span>';
+      resolvedGroup = null;
 
       try {
         const res = await fetch("/api/lookup-group", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: apiHeaders(),
           body: JSON.stringify({ link })
         });
         const data = await res.json();
 
         if (!res.ok || !data.success || !data.jid) {
-          lookupBox.innerHTML = `<span class="err">${escapeHtml(data.message || "Could not resolve group link.")}</span>`;
+          lookupBox.innerHTML = `<span class="err">${esc(data.message || "Lookup failed.")}</span>`;
           return;
         }
 
-        currentGroup = {
-          name: data.name || "Unknown Group",
-          jid: data.jid,
-          size: data.size
-        };
-
+        resolvedGroup = { name: data.name || "Unknown Group", jid: data.jid, size: data.size };
         lookupBox.innerHTML = `
-          <div class="meta-row">
-            <span class="meta-key">Status</span>
-            <span class="meta-val ok">Resolved</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-key">GC Name</span>
-            <span class="meta-val">${escapeHtml(currentGroup.name)}</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-key">Group JID</span>
-            <span class="meta-val">${escapeHtml(currentGroup.jid)}</span>
-          </div>
-          ${currentGroup.size != null ? `
-          <div class="meta-row">
-            <span class="meta-key">Members</span>
-            <span class="meta-val">${escapeHtml(currentGroup.size)}</span>
-          </div>` : ""}
-        `;
-      } catch {
-        lookupBox.innerHTML = '<span class="err">Network error while looking up group.</span>';
-      }
-    });
-
-    document.getElementById("copyBtn").addEventListener("click", async () => {
-      if (!currentGroup?.jid) {
-        showToast("Resolve a group JID first");
-        return;
-      }
-      await navigator.clipboard.writeText(currentGroup.jid);
-      showToast("Group JID copied");
-    });
-
-    document.getElementById("loadTargetBtn").addEventListener("click", () => {
-      if (!currentGroup?.jid) {
-        showToast("Resolve a group JID first");
-        return;
-      }
-      document.getElementById("targetInput").value = currentGroup.jid;
-      document.getElementById("messageInput").focus();
-      showToast("Loaded GC JID into sender");
-    });
-
-    document.getElementById("sendBtn").addEventListener("click", async () => {
-      const target = document.getElementById("targetInput").value.trim();
-      const message = document.getElementById("messageInput").value.trim();
-
-      if (!target || !message) {
-        sendBox.innerHTML = '<span class="err">Both Target JID and Message are required.</span>';
-        return;
-      }
-
-      sendBox.innerHTML = '<span class="muted">Sending message...</span>';
-
-      try {
-        const res = await fetch("/api/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ target, message })
-        });
-        const data = await res.json();
-
-        if (!res.ok || !data.success) {
-          sendBox.innerHTML = `<span class="err">${escapeHtml(data.message || "Send failed.")}</span>`;
-          return;
-        }
-
-        sendBox.innerHTML = `
-          <div class="meta-row">
-            <span class="meta-key">Delivery</span>
-            <span class="meta-val ok">Sent</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-key">Message ID</span>
-            <span class="meta-val">${escapeHtml(data.messageId || "N/A")}</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-key">Latency</span>
-            <span class="meta-val">${escapeHtml(data.latency ?? 0)} ms</span>
-          </div>
-        `;
-      } catch {
-        sendBox.innerHTML = '<span class="err">Network error while sending message.</span>';
-      }
-    });
-
-    checkStatus();
-  </script>
-</body>
-  </html>
-  
+         
