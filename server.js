@@ -13,7 +13,7 @@ const {
 const app = express();
 const PORT = process.env.PORT || 3000;
 const AUTH_DIR = path.join(__dirname, "auth_session");
-const DASHBOARD_KEY = process.env.DASHBOARD_KEY || "";
+const ADMIN_KEY = process.env.DASHBOARD_KEY || process.env.ADMIN_KEY || "REGENT105";
 
 app.use(express.json());
 
@@ -21,10 +21,10 @@ let sock = null;
 let connected = false;
 let pairingCode = null;
 let lastError = null;
-let isConnecting = false;
+let isStarting = false;
 
 function authenticate(req, res, next) {
-    if (!DASHBOARD_KEY) return next();
+    if (!ADMIN_KEY) return next();
 
     const provided =
         req.headers["x-api-key"] ||
@@ -32,10 +32,10 @@ function authenticate(req, res, next) {
         req.body?.apiKey ||
         req.query?.apiKey;
 
-    if (provided !== DASHBOARD_KEY) {
+    if (provided !== ADMIN_KEY) {
         return res.status(401).json({
             success: false,
-            message: "Unauthorized."
+            message: "Invalid admin key."
         });
     }
     return next();
@@ -49,11 +49,9 @@ function extractInviteCode(input) {
     const match = trimmed.match(/chat\.whatsapp\.com\/([A-Za-z0-9_-]+)/i);
     if (match && match[1]) return match[1];
 
-    // Allow raw invite code if user pasted only the code
     if (/^[A-Za-z0-9_-]{12,40}$/.test(trimmed)) {
         return trimmed;
     }
-
     return "";
 }
 
@@ -75,74 +73,97 @@ function isValidRecipient(jid) {
     );
 }
 
-async function startWhatsApp() {
-    if (isConnecting) return;
-    isConnecting = true;
+async function initSocket(resetAuth = false) {
+    if (isStarting) {
+        while (isStarting) {
+            await delay(250);
+        }
+        return sock;
+    }
+
+    isStarting = true;
     lastError = null;
 
     try {
+        if (resetAuth && fs.existsSync(AUTH_DIR)) {
+            fs.rmSync(AUTH_DIR, { recursive: true, force: true });
+        }
         if (!fs.existsSync(AUTH_DIR)) {
             fs.mkdirSync(AUTH_DIR, { recursive: true });
+        }
+
+        if (sock) {
+            try {
+                sock.ev.removeAllListeners();
+                sock.end(undefined);
+            } catch {}
+            sock = null;
         }
 
         const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
         const { version } = await fetchLatestBaileysVersion();
 
-        sock = makeWASocket({
+        const newSock = makeWASocket({
             version,
             logger: pino({ level: "silent" }),
             auth: state,
             printQRInTerminal: false,
-            browser: ["C8_CORE", "Chrome", "120.0.0"]
+            browser: ["Ubuntu", "Chrome", "20.0.04"],
+            markOnlineOnConnect: false
         });
 
+        sock = newSock;
         sock.ev.on("creds.update", saveCreds);
 
         sock.ev.on("connection.update", async (update) => {
+            if (sock !== newSock) return;
+
             const { connection, lastDisconnect } = update;
 
             if (connection === "open") {
                 connected = true;
                 pairingCode = null;
                 lastError = null;
-                console.log("C8_CORE WhatsApp connected.");
+                console.log("C8 CORE connected to WhatsApp.");
             } else if (connection === "close") {
                 connected = false;
                 const statusCode = lastDisconnect?.error?.output?.statusCode;
-                const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
+                const loggedOut = statusCode === DisconnectReason.loggedOut;
 
-                console.log("C8_CORE connection closed. Code:", statusCode);
+                console.log("C8 CORE socket closed. Status:", statusCode);
 
-                if (statusCode === DisconnectReason.loggedOut) {
-                    lastError = "Logged out from WhatsApp. Pair again.";
+                if (loggedOut) {
+                    lastError = "Session logged out. Request a new pairing code.";
                     fs.rmSync(AUTH_DIR, { recursive: true, force: true });
-                } else {
-                    lastError = lastDisconnect?.error?.message || "Connection closed.";
+                    sock = null;
+                    return;
                 }
 
+                lastError = lastDisconnect?.error?.message || "Connection closed.";
                 sock = null;
-                if (shouldReconnect) {
-                    await delay(3000);
-                    isConnecting = false;
-                    startWhatsApp();
-                    return;
+                await delay(2500);
+                if (!connected && !pairingCode) {
+                    initSocket(false);
                 }
             }
         });
+
+        // Give the socket a moment to initialize before returning
+        await delay(1200);
+        return sock;
     } catch (err) {
-        lastError = err?.message || "Failed to initialize WhatsApp socket.";
-        console.error("startWhatsApp error:", err);
+        lastError = err?.message || "Failed to start WhatsApp socket.";
+        console.error("initSocket error:", err);
+        return null;
     } finally {
-        isConnecting = false;
+        isStarting = false;
     }
 }
 
-// Serve C8_CORE dashboard
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
 });
 
-// Session status
 app.get("/api/status", authenticate, (req, res) => {
     res.json({
         success: true,
@@ -153,7 +174,6 @@ app.get("/api/status", authenticate, (req, res) => {
     });
 });
 
-// Request 8-digit phone pairing code
 app.post("/api/pair", authenticate, async (req, res) => {
     const rawPhone = typeof req.body?.phone === "string" ? req.body.phone : "";
     const phoneNumber = rawPhone.replace(/\D/g, "");
@@ -161,7 +181,7 @@ app.post("/api/pair", authenticate, async (req, res) => {
     if (phoneNumber.length < 8 || phoneNumber.length > 15) {
         return res.status(400).json({
             success: false,
-            message: "Enter a valid phone number with country code (digits only)."
+            message: "Enter a valid phone number with country code (8-15 digits)."
         });
     }
 
@@ -169,24 +189,39 @@ app.post("/api/pair", authenticate, async (req, res) => {
         return res.json({
             success: true,
             alreadyConnected: true,
-            message: "WhatsApp is already connected."
+            message: "Already connected to WhatsApp."
         });
     }
 
     try {
-        if (!sock) {
-            await startWhatsApp();
-            await delay(1500);
-        }
+        // Fresh socket for pairing avoids stale closed sockets
+        const activeSock = await initSocket(true);
 
-        if (!sock || typeof sock.requestPairingCode !== "function") {
+        if (!activeSock || typeof activeSock.requestPairingCode !== "function") {
             return res.status(503).json({
                 success: false,
-                message: "Socket not ready for pairing code yet. Try again in a moment."
+                message: "Socket not ready. Try again in 2 seconds."
             });
         }
 
-        const code = await sock.requestPairingCode(phoneNumber);
+        let code = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            try {
+                code = await activeSock.requestPairingCode(phoneNumber);
+                if (code) break;
+            } catch (err) {
+                if (attempt === 3) throw err;
+                await delay(1200);
+            }
+        }
+
+        if (!code) {
+            return res.status(500).json({
+                success: false,
+                message: "WhatsApp did not return a pairing code."
+            });
+        }
+
         pairingCode = code;
         lastError = null;
 
@@ -196,7 +231,7 @@ app.post("/api/pair", authenticate, async (req, res) => {
             message: "Pairing code generated."
         });
     } catch (error) {
-        lastError = error?.message || "Pairing failed.";
+        lastError = error?.message || "Pairing request failed.";
         console.error("Pairing error:", error);
         return res.status(500).json({
             success: false,
@@ -205,14 +240,13 @@ app.post("/api/pair", authenticate, async (req, res) => {
     }
 });
 
-// Resolve WhatsApp group invite link to group name & @g.us JID
 app.post("/api/lookup-group", authenticate, async (req, res) => {
     const link = req.body?.link;
 
     if (!connected || !sock) {
         return res.status(503).json({
             success: false,
-            message: "WhatsApp is not connected."
+            message: "WhatsApp is not connected yet."
         });
     }
 
@@ -220,7 +254,7 @@ app.post("/api/lookup-group", authenticate, async (req, res) => {
     if (!code) {
         return res.status(400).json({
             success: false,
-            message: "Paste a valid WhatsApp group invite link (https://chat.whatsapp.com/...)."
+            message: "Paste a valid WhatsApp group invite link."
         });
     }
 
@@ -236,12 +270,11 @@ app.post("/api/lookup-group", authenticate, async (req, res) => {
         console.error("Group lookup error:", error?.message || error);
         return res.status(400).json({
             success: false,
-            message: error?.message || "Could not resolve group from invite link."
+            message: error?.message || "Failed to fetch group info."
         });
     }
 });
 
-// Send standard message directly via Baileys socket
 app.post("/api/send", authenticate, async (req, res) => {
     const target = normalizeTarget(req.body?.target);
     const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
@@ -249,14 +282,14 @@ app.post("/api/send", authenticate, async (req, res) => {
     if (!connected || !sock) {
         return res.status(503).json({
             success: false,
-            message: "WhatsApp is not connected."
+            message: "WhatsApp is not connected yet."
         });
     }
 
     if (!isValidRecipient(target)) {
         return res.status(400).json({
             success: false,
-            message: "Target must be a valid @g.us group JID, @s.whatsapp.net JID, or phone number."
+            message: "Enter a valid @g.us group JID, @s.whatsapp.net JID, or phone number."
         });
     }
 
@@ -289,7 +322,7 @@ app.post("/api/send", authenticate, async (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`C8_CORE server listening on port ${PORT}`);
-    startWhatsApp();
+    console.log(`C8 CORE server listening on port ${PORT}`);
+    initSocket(false);
 });
-            
+    
