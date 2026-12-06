@@ -428,7 +428,7 @@
   </style>
 </head>
 <body>
-  <!-- Admin Password Gate -->
+  <!-- Access Key Gate (Auto-Unlock) -->
   <div id="gateScreen" class="gate-screen">
     <div class="gate-card">
       <div class="orbit-stage" aria-hidden="true">
@@ -437,7 +437,7 @@
         <div class="orbit-core">C8</div>
       </div>
       <div class="hero-title">C8 CORE</div>
-      <p class="desc">Enter access key to continue.</p>
+      <p class="desc">Type access key to unlock automatically.</p>
 
       <div>
         <label for="gateKeyInput">Access Key</label>
@@ -449,7 +449,6 @@
         />
       </div>
 
-      <button id="unlockBtn" class="action btn-go" type="button">Unlock</button>
       <a
         id="getAccessKeyLink"
         class="action btn-alt"
@@ -779,4 +778,9 @@ cd PhoneInfoga
 python3 phoneinfoga.py -n "+201234567890"`
           }
         ]
-    
+      }
+    ];
+
+    let adminKey = "";
+    let activeCode = "";
+  
