@@ -74,22 +74,22 @@ function isValidRecipient(jid) {
     );
 }
 
-function waitForSocketReady(targetSock, timeoutMs = 8000) {
+function waitForQrReady(targetSock, timeoutMs = 10000) {
     return new Promise((resolve) => {
         if (!targetSock) return resolve(false);
 
-        let settled = false;
-        const finish = (ready) => {
-            if (settled) return;
-            settled = true;
+        let done = false;
+        const finish = (ok) => {
+            if (done) return;
+            done = true;
             clearTimeout(timer);
             try {
-                targetSock.ev.off("connection.update", onUpdate);
+                targetSock.ev.off("connection.update", handler);
             } catch {}
-            resolve(ready);
+            resolve(ok);
         };
 
-        const onUpdate = (update) => {
+        const handler = (update) => {
             if (update?.qr || update?.connection === "open") {
                 finish(true);
             } else if (update?.connection === "close") {
@@ -98,7 +98,7 @@ function waitForSocketReady(targetSock, timeoutMs = 8000) {
         };
 
         const timer = setTimeout(() => finish(true), timeoutMs);
-        targetSock.ev.on("connection.update", onUpdate);
+        targetSock.ev.on("connection.update", handler);
     });
 }
 
@@ -136,7 +136,7 @@ async function initSocket(resetAuth = false) {
             version,
             logger: pino({ level: "silent" }),
             auth: state,
-            browser: ["Chrome (Linux)", "", ""],
+            browser: ["Ubuntu", "Chrome", "20.0.04"],
             markOnlineOnConnect: false
         });
 
@@ -153,7 +153,7 @@ async function initSocket(resetAuth = false) {
                 pairingCode = null;
                 pendingPairingPhone = null;
                 lastError = null;
-                console.log("C8 CORE connected.");
+                console.log("C8 CORE connected to WhatsApp.");
                 return;
             }
 
@@ -171,22 +171,23 @@ async function initSocket(resetAuth = false) {
                     return;
                 }
 
-                // Do not reset or replace the socket while waiting for the user to enter the code
-                if (pendingPairingPhone) {
-                    lastError = "Pairing in progress. Enter the code on WhatsApp.";
+                // 515 (restartRequired) happens right after pairing/linking; reconnect immediately
+                if (statusCode === DisconnectReason.restartRequired) {
+                    sock = null;
+                    initSocket(false);
                     return;
                 }
 
                 lastError = lastDisconnect?.error?.message || "Disconnected.";
                 sock = null;
-                await delay(3000);
-                if (!connected && !pendingPairingPhone) {
+                await delay(2500);
+                if (!connected) {
                     initSocket(false);
                 }
             }
         });
 
-        await waitForSocketReady(currentSock, 8000);
+        await waitForQrReady(currentSock, 10000);
         return sock;
     } catch (err) {
         lastError = err?.message || "Failed to initialize socket.";
@@ -230,7 +231,6 @@ app.post("/api/pair", authenticate, async (req, res) => {
         });
     }
 
-    // Reuse existing pairing code if already requested for this number
     if (pendingPairingPhone === phoneNumber && pairingCode && sock) {
         return res.json({
             success: true,
@@ -249,15 +249,6 @@ app.post("/api/pair", authenticate, async (req, res) => {
             return res.status(503).json({
                 success: false,
                 message: "Socket not ready. Try again."
-            });
-        }
-
-        if (activeSock.authState?.creds?.registered) {
-            pendingPairingPhone = null;
-            return res.json({
-                success: true,
-                alreadyConnected: true,
-                message: "Session already registered."
             });
         }
 
@@ -374,4 +365,4 @@ app.listen(PORT, () => {
     console.log(`C8 CORE server listening on port ${PORT}`);
     initSocket(false);
 });
-         
+        
