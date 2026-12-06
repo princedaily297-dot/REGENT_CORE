@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg-img: url("https://i.ibb.co/nMjxdHqM/IMG-20261205-123403-200.jpg");
-      --glass: rgba(8, 13, 26, 0.72);
-      --glass-dark: rgba(5, 9, 18, 0.85);
+      --glass: rgba(8, 13, 26, 0.74);
+      --glass-dark: rgba(5, 9, 18, 0.86);
       --border: rgba(125, 211, 252, 0.25);
       --border-glow: rgba(34, 211, 238, 0.55);
       --text: #f8fafc;
@@ -34,7 +34,7 @@
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      padding: 12px 10px 24px;
+      padding: 12px 10px 28px;
     }
 
     /* Admin Gate */
@@ -57,7 +57,7 @@
 
     .gate-card {
       width: 100%;
-      max-width: 310px;
+      max-width: 320px;
       background: var(--glass);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
@@ -219,7 +219,8 @@
     }
 
     input,
-    textarea {
+    textarea,
+    select {
       width: 100%;
       padding: 8px 10px;
       border-radius: 8px;
@@ -231,7 +232,8 @@
     }
 
     input:focus,
-    textarea:focus {
+    textarea:focus,
+    select:focus {
       border-color: var(--cyan);
     }
 
@@ -246,10 +248,15 @@
       flex-wrap: wrap;
     }
 
-    button {
+    button,
+    a.action {
       border: none;
       cursor: pointer;
       font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .pill-btn {
@@ -268,7 +275,7 @@
     }
 
     .action {
-      padding: 7px 11px;
+      padding: 8px 11px;
       border-radius: 8px;
       font-size: 0.76rem;
     }
@@ -280,7 +287,7 @@
 
     .btn-alt {
       color: var(--text);
-      background: rgba(30, 41, 59, 0.85);
+      background: rgba(30, 41, 59, 0.88);
       border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
@@ -292,6 +299,21 @@
       font-size: 0.75rem;
       line-height: 1.4;
       word-break: break-word;
+    }
+
+    pre.snippet-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--glass-dark);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 150px;
+      overflow-y: auto;
     }
 
     .code-out {
@@ -306,6 +328,18 @@
       color: var(--cyan);
       background: rgba(34, 211, 238, 0.1);
       border: 1px dashed rgba(34, 211, 238, 0.5);
+    }
+
+    .maker-tag {
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .maker-tag span {
+      color: var(--text);
+      font-weight: 700;
     }
 
     /* Other Tools Modal */
@@ -416,7 +450,17 @@
       </div>
 
       <button id="unlockBtn" class="action btn-go" type="button">Unlock</button>
+      <a
+        id="getAccessKeyLink"
+        class="action btn-alt"
+        href="https://t.me/REGENT_CORE"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Get Access Key
+      </a>
       <div id="gateMsg" class="desc err"></div>
+      <div class="maker-tag">coded by <span>𝗖⁸•Rᴇɢᴇɴᴛ</span></div>
     </div>
   </div>
 
@@ -495,7 +539,31 @@
 
         <div id="sendBox" class="box muted">Idle.</div>
       </section>
+
+      <section class="card">
+        <h2>Command Vault</h2>
+        <p class="desc">Browse categories and copy commands.</p>
+
+        <div>
+          <label for="catSelect">Category</label>
+          <select id="catSelect"></select>
+        </div>
+
+        <div>
+          <label for="itemSelect">Command / Tool</label>
+          <select id="itemSelect"></select>
+        </div>
+
+        <div id="vaultNote" class="desc"></div>
+        <pre id="vaultCode" class="snippet-box"></pre>
+
+        <div class="row">
+          <button id="copyVaultBtn" class="action btn-go" type="button">Copy Command</button>
+        </div>
+      </section>
     </main>
+
+    <div class="maker-tag" style="margin-top:12px;">coded by <span>𝗖⁸•Rᴇɢᴇɴᴛ</span></div>
   </div>
 
   <!-- Other Tools Modal -->
@@ -517,11 +585,15 @@
         <span>Scheduled Tasks</span>
         <span class="soon-tag">Coming Soon</span>
       </div>
+      <a class="action btn-alt" href="https://t.me/REGENT_CORE" target="_blank" rel="noopener noreferrer">
+        @REGENT_CORE on Telegram
+      </a>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
+  <script src="rool.cms.js"></script>
   <script>
     let adminKey = "";
     let activeCode = "";
@@ -541,6 +613,11 @@
     const lookupBox = document.getElementById("lookupBox");
     const sendBox = document.getElementById("sendBox");
     const toast = document.getElementById("toast");
+
+    const catSelect = document.getElementById("catSelect");
+    const itemSelect = document.getElementById("itemSelect");
+    const vaultNote = document.getElementById("vaultNote");
+    const vaultCode = document.getElementById("vaultCode");
 
     function notify(msg) {
       toast.textContent = msg;
@@ -680,68 +757,4 @@
       notify("Synced");
     });
 
-    document.getElementById("pairBtn").addEventListener("click", async () => {
-      const phone = document.getElementById("phoneInput").value.replace(/\D/g, "");
-      if (phone.length < 8 || phone.length > 15) {
-        pairBox.innerHTML = '<span class="err">Enter valid number with country code.</span>';
-        return;
-      }
-
-      pairBox.innerHTML = '<span class="muted">Requesting code...</span>';
-      activeCode = "";
-
-      try {
-        const res = await fetchWithTimeout("/api/pair", {
-          method: "POST",
-          headers: headers(),
-          body: JSON.stringify({ phone })
-        }, 15000);
-        const data = await res.json();
-
-        if (!res.ok || !data.success) {
-          pairBox.innerHTML = `<span class="err">${esc(data.message || "Pairing failed.")}</span>`;
-          return;
-        }
-
-        if (data.alreadyConnected) {
-          pairBox.innerHTML = '<div class="ok">Already connected.</div>';
-          await refreshStatus();
-          return;
-        }
-
-        activeCode = data.code || "";
-        pairBox.innerHTML = `
-          <div class="ok">Pairing Code</div>
-          <div class="code-out">${esc(activeCode)}</div>
-        `;
-      } catch {
-        pairBox.innerHTML = '<span class="err">Pairing timed out or failed.</span>';
-      }
-    });
-
-    document.getElementById("copyCodeBtn").addEventListener("click", async () => {
-      if (!activeCode) return notify("No code yet");
-      await navigator.clipboard.writeText(activeCode);
-      notify("Code copied");
-    });
-
-    document.getElementById("lookupBtn").addEventListener("click", async () => {
-      const link = document.getElementById("linkInput").value.trim();
-      if (!link) {
-        lookupBox.innerHTML = '<span class="err">Paste a group link first.</span>';
-        return;
-      }
-
-      lookupBox.innerHTML = '<span class="muted">Looking up...</span>';
-      resolvedGroup = null;
-
-      try {
-        const res = await fetchWithTimeout("/api/lookup-group", {
-          method: "POST",
-          headers: headers(),
-          body: JSON.stringify({ link })
-        });
-        const data = await res.json();
-
-        if (!res.ok || !data.success || !data.jid) {
-          lookupBox.innerHTML = `<span class="er
+ 
