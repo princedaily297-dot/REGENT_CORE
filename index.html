@@ -7,14 +7,14 @@
   <style>
     :root {
       --bg-img: url("https://i.ibb.co/nMjxdHqM/IMG-20261205-123403-200.jpg");
-      --glass: rgba(8, 13, 26, 0.78);
-      --glass-dark: rgba(5, 9, 18, 0.9);
-      --border: rgba(125, 211, 252, 0.25);
-      --border-glow: rgba(34, 211, 238, 0.55);
+      --glass: rgba(8, 13, 26, 0.82);
+      --glass-dark: rgba(4, 8, 16, 0.92);
+      --border: rgba(56, 189, 248, 0.28);
+      --border-glow: rgba(34, 211, 238, 0.65);
       --text: #f8fafc;
       --muted: #cbd5e1;
       --cyan: #22d3ee;
-      --violet: #a855f7;
+      --blue: #3b82f6;
       --ok: #22c55e;
       --err: #fb7185;
       --warn: #fbbf24;
@@ -24,18 +24,19 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       min-height: 100vh;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      background-color: #050811;
+      background-color: #04070f;
       background-image: var(--bg-img);
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      padding: 14px 12px 36px;
+      padding: 16px 14px 44px;
       overflow-x: hidden;
     }
 
@@ -45,8 +46,8 @@
       z-index: 200;
       display: grid;
       place-items: center;
-      padding: 16px;
-      background-color: #050811;
+      padding: 18px;
+      background-color: #04070f;
       background-image: var(--bg-img);
       background-size: cover;
       background-position: center;
@@ -58,20 +59,21 @@
 
     .gate-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 350px;
       background: var(--glass);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 16px;
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 22px 18px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
     }
 
     .shell {
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
     }
 
@@ -84,73 +86,78 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 6px 8px 10px;
+      padding: 6px 10px 12px;
     }
 
     .orbit-stage {
       position: relative;
-      width: 78px;
-      height: 78px;
+      width: 84px;
+      height: 84px;
       display: grid;
       place-items: center;
-      margin: 0 auto 4px;
+      margin: 0 auto 6px;
     }
 
     .orbit-ring {
       position: absolute;
       inset: 2px;
       border-radius: 50%;
-      border: 1.5px solid transparent;
+      border: 2px solid transparent;
       border-top-color: var(--cyan);
-      animation: spinCW 5.5s linear infinite;
+      animation: spinCW 5s linear infinite;
     }
 
     .orbit-ring.ring-two {
-      inset: 9px;
+      inset: 10px;
       border-top-color: transparent;
-      border-bottom-color: var(--violet);
-      animation: spinCCW 8s linear infinite;
+      border-bottom-color: var(--blue);
+      animation: spinCCW 7.5s linear infinite;
     }
 
     .orbit-dot {
       position: absolute;
-      top: 0;
+      top: -1px;
       left: 50%;
-      width: 5px;
-      height: 5px;
-      margin-left: -2.5px;
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
       border-radius: 50%;
       background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
     }
 
     .orbit-core {
       position: relative;
       z-index: 2;
-      width: 48px;
-      height: 48px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: rgba(8, 13, 26, 0.88);
+      background: rgba(5, 10, 20, 0.92);
       border: 1px solid var(--border-glow);
       font-weight: 900;
-      font-size: 0.8rem;
-      letter-spacing: 0.05em;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
       color: var(--cyan);
     }
 
     @keyframes spinCW {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     @keyframes spinCCW {
-      to { transform: rotate(-360deg); }
+      to {
+        transform: rotate(-360deg);
+      }
     }
 
     .hero-title {
-      font-size: 1.08rem;
+      font-size: 1.15rem;
       font-weight: 900;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
     }
 
     .top-bar {
@@ -159,13 +166,13 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       padding: 6px 12px;
       border-radius: 999px;
       background: var(--glass);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 600;
     }
 
@@ -176,20 +183,27 @@
       background: var(--muted);
     }
 
-    .led.live { background: var(--ok); }
-    .led.down { background: var(--err); }
+    .led.live {
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
 
-    .side-orbital {
+    .led.down {
+      background: var(--err);
+    }
+
+    .side-orbital-btn {
       position: fixed;
       right: 10px;
       top: 50%;
       transform: translateY(-50%);
       z-index: 150;
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
-      background: rgba(8, 13, 26, 0.9);
+      background: rgba(6, 12, 24, 0.92);
       border: 1.5px solid var(--border-glow);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 14px rgba(34, 211, 238, 0.25);
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -200,36 +214,38 @@
       position: absolute;
       inset: 4px;
       border-radius: 50%;
-      border: 1.5px dashed var(--cyan);
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 2px dashed var(--cyan);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .side-orbital.rotated .side-orbital-ring {
+    .side-orbital-btn.flipped .side-orbital-ring {
       transform: rotate(180deg);
-      border-color: var(--violet);
+      border-color: var(--blue);
     }
 
-    .side-orbital-txt {
+    .side-orbital-label {
       position: relative;
       z-index: 2;
-      font-size: 0.62rem;
+      font-size: 0.64rem;
       font-weight: 900;
+      letter-spacing: 0.04em;
       color: var(--cyan);
-      line-height: 1.1;
       text-align: center;
+      line-height: 1.1;
     }
 
     .pager-viewport {
       margin-top: 10px;
       overflow: hidden;
       width: 100%;
+      touch-action: pan-y;
     }
 
     .pager-track {
       display: flex;
       width: 200%;
       transform: translateX(0%);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .pager-track.page-two {
@@ -240,51 +256,57 @@
       width: 50%;
       flex-shrink: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 12px;
       align-content: start;
+      padding-right: 4px;
     }
 
     .card {
       background: var(--glass);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
+    }
+
+    .card.highlight {
+      border-color: var(--border-glow);
     }
 
     .card h2 {
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       font-weight: 800;
+      color: var(--text);
     }
 
     .desc {
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      line-height: 1.38;
+      line-height: 1.4;
     }
 
     label {
       display: block;
       text-align: left;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 600;
       color: var(--muted);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     input,
     textarea {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 9px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
       background: var(--glass-dark);
       color: var(--text);
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       outline: none;
     }
 
@@ -294,13 +316,13 @@
     }
 
     textarea {
-      min-height: 70px;
+      min-height: 76px;
       resize: vertical;
     }
 
     .row {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
@@ -317,78 +339,78 @@
     }
 
     .pill-btn {
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--text);
-      background: rgba(30, 41, 59, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
     }
 
     .pill-btn.active-tab {
-      color: #041018;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #03111a;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
       border: none;
     }
 
-    .reason-row {
+    .reason-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
     }
 
-    .reason-btn {
-      padding: 5px 8px;
-      border-radius: 7px;
-      font-size: 0.7rem;
+    .reason-chip {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.73rem;
       color: var(--muted);
       background: var(--glass-dark);
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
-    .reason-btn.active {
-      color: #041018;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
+    .reason-chip.selected {
+      color: #03111a;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
       border-color: transparent;
     }
 
     .action {
-      padding: 8px 12px;
-      border-radius: 9px;
-      font-size: 0.78rem;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
     }
 
     .btn-go {
-      color: #041018;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #03111a;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
     }
 
     .btn-alt {
       color: var(--text);
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.28);
     }
 
     .box {
-      padding: 9px 11px;
-      border-radius: 9px;
+      padding: 10px 11px;
+      border-radius: 10px;
       background: var(--glass-dark);
       border: 1px solid rgba(148, 163, 184, 0.2);
-      font-size: 0.77rem;
-      line-height: 1.42;
+      font-size: 0.8rem;
+      line-height: 1.45;
       word-break: break-word;
     }
 
     .group-list {
-      max-height: 150px;
+      max-height: 165px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      padding: 6px;
-      border-radius: 9px;
+      gap: 6px;
+      padding: 7px;
+      border-radius: 10px;
       background: var(--glass-dark);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.2);
     }
 
     .group-row {
@@ -396,16 +418,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 5px 8px;
-      border-radius: 7px;
-      background: rgba(15, 23, 42, 0.82);
-      font-size: 0.75rem;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      font-size: 0.78rem;
     }
 
     .group-check {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       flex: 1;
       min-width: 0;
     }
@@ -424,10 +446,10 @@
 
     .img-preview {
       width: 100%;
-      max-height: 130px;
+      max-height: 140px;
       object-fit: cover;
-      border-radius: 9px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
       display: none;
     }
 
@@ -436,22 +458,22 @@
     }
 
     .code-out {
-      margin-top: 5px;
+      margin-top: 6px;
       padding: 9px;
-      border-radius: 9px;
+      border-radius: 10px;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 1.05rem;
       font-weight: 900;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.2em;
       color: var(--cyan);
       background: rgba(34, 211, 238, 0.1);
       border: 1px dashed rgba(34, 211, 238, 0.5);
     }
 
     .maker-tag {
-      margin-top: 14px;
-      font-size: 0.75rem;
+      margin-top: 16px;
+      font-size: 0.78rem;
       color: var(--muted);
       text-align: center;
     }
@@ -461,21 +483,33 @@
       font-weight: 700;
     }
 
-    .ok { color: #4ade80; }
-    .err { color: var(--err); }
-    .warn { color: var(--warn); }
-    .muted { color: var(--muted); }
+    .ok {
+      color: #4ade80;
+    }
+
+    .err {
+      color: var(--err);
+    }
+
+    .warn {
+      color: var(--warn);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
 
     .toast {
       position: fixed;
       bottom: 14px;
-      right: 14px;
-      padding: 8px 13px;
-      border-radius: 9px;
-      background: rgba(5, 9, 18, 0.94);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(4, 8, 16, 0.95);
       border: 1px solid var(--cyan);
       color: var(--text);
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
@@ -488,7 +522,9 @@
     }
   </style>
 </head>
+
 <body>
+  <!-- Access Key Gate -->
   <div id="gateScreen" class="gate-screen">
     <div class="gate-card">
       <div class="orbit-stage" aria-hidden="true">
@@ -496,56 +532,79 @@
         <div class="orbit-ring ring-two"></div>
         <div class="orbit-core">C8</div>
       </div>
+
       <div class="hero-title">C8 CORE</div>
-      <p class="desc">Enter access key to continue.</p>
+      <p class="desc">Enter access key to unlock dashboard.</p>
 
       <div>
         <label for="gateKeyInput">Access Key</label>
         <input
           id="gateKeyInput"
-          type="text"
-          placeholder="REGENT105"
+          type="password"
+          placeholder="Enter access key"
           autocomplete="off"
           onkeydown="if(event.key==='Enter'){event.preventDefault();window.c8Unlock();}"
         />
       </div>
 
-      <button id="unlockBtn" class="action btn-go" type="button" onclick="window.c8Unlock()">Unlock</button>
-      <a class="action btn-alt" href="https://t.me/REGENT_CORE" target="_blank" rel="noopener noreferrer">
+      <button
+        id="unlockBtn"
+        class="action btn-go"
+        type="button"
+        onclick="window.c8Unlock()"
+      >
+        Unlock
+      </button>
+
+      <a
+        class="action btn-alt"
+        href="https://t.me/REGENT_CORE"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         Get Access Key
       </a>
+
       <div id="gateMsg" class="desc err"></div>
       <div class="maker-tag" style="margin-top:2px;">coded by <span>𝗖⁸•Rᴇɢᴇɴᴛ</span></div>
     </div>
   </div>
 
-  <div id="mainShell" class="shell locked">
+  <!-- Main Shell -->
+  <div id="mainShell" class="shell locked" style="display:none;">
     <header class="orbital-hero">
       <div class="orbit-stage" aria-hidden="true">
         <div class="orbit-ring"><span class="orbit-dot"></span></div>
         <div class="orbit-ring ring-two"></div>
         <div class="orbit-core">C8</div>
       </div>
+
       <div class="hero-title">C8 CORE</div>
 
       <div class="top-bar">
         <span id="statusLed" class="led"></span>
         <span id="statusText">Ready</span>
         <button id="syncBtn" class="pill-btn" type="button">Sync</button>
-        <button id="tabPage1Btn" class="pill-btn active-tab" type="button">Page 1</button>
-        <button id="tabPage2Btn" class="pill-btn" type="button">Page 2</button>
+        <button id="tabPage1Btn" class="pill-btn active-tab" type="button">1 · Core</button>
+        <button id="tabPage2Btn" class="pill-btn" type="button">2 · Ban &amp; Spam</button>
         <button id="lockBtn" class="pill-btn" type="button">Lock</button>
       </div>
     </header>
 
-    <button id="sideOrbitalBtn" class="side-orbital" type="button" aria-label="Rotate to switch page">
+    <!-- Floating Side Orbital Switcher -->
+    <button
+      id="sideOrbitalBtn"
+      class="side-orbital-btn"
+      type="button"
+      aria-label="Rotate to switch page"
+    >
       <span class="side-orbital-ring" aria-hidden="true"></span>
-      <span id="sideOrbitalTxt" class="side-orbital-txt">PG 2<br/>↻</span>
+      <span id="sideOrbitalLabel" class="side-orbital-label">PAGE<br/>2 ↻</span>
     </button>
 
     <div id="pagerViewport" class="pager-viewport">
       <div id="pagerTrack" class="pager-track">
-        <!-- Page 1 -->
+        <!-- PAGE 1: Core Tools -->
         <main class="page-panel">
           <section class="card">
             <h2>Phone Pairing</h2>
@@ -553,7 +612,13 @@
 
             <div>
               <label for="phoneInput">Phone Number</label>
-              <input id="phoneInput" type="tel" inputmode="numeric" placeholder="2348012345678" autocomplete="off" />
+              <input
+                id="phoneInput"
+                type="tel"
+                inputmode="numeric"
+                placeholder="2348012345678"
+                autocomplete="off"
+              />
             </div>
 
             <div class="row">
@@ -570,7 +635,12 @@
 
             <div>
               <label for="linkInput">Group Link</label>
-              <input id="linkInput" type="text" placeholder="https://chat.whatsapp.com/..." autocomplete="off" />
+              <input
+                id="linkInput"
+                type="text"
+                placeholder="https://chat.whatsapp.com/..."
+                autocomplete="off"
+              />
             </div>
 
             <div class="row">
@@ -588,7 +658,12 @@
 
             <div>
               <label for="targetInput">Target</label>
-              <input id="targetInput" type="text" placeholder="1203630...@g.us" autocomplete="off" />
+              <input
+                id="targetInput"
+                type="text"
+                placeholder="1203630...@g.us"
+                autocomplete="off"
+              />
             </div>
 
             <div>
@@ -604,39 +679,45 @@
           </section>
         </main>
 
-        <!-- Page 2 -->
+        <!-- PAGE 2: WhatsApp Ban Checker, Spam/Broadcast & Picture Sender -->
         <section class="page-panel">
-          <section class="card">
-            <h2>Whatsapp Ban Checker</h2>
-            <p class="desc">Check ban status, ban type (Temporary / Permanent), and violation.</p>
+          <section class="card highlight">
+            <h2>WhatsApp Ban Checker</h2>
+            <p class="desc">Check number ban status, type (Temporary / Permanent), and violation.</p>
 
             <div>
               <label for="banPhoneInput">Phone Number (+Country Code)</label>
-              <input id="banPhoneInput" type="tel" inputmode="numeric" placeholder="2348012345678" autocomplete="off" />
+              <input
+                id="banPhoneInput"
+                type="tel"
+                inputmode="numeric"
+                placeholder="2348012345678"
+                autocomplete="off"
+              />
             </div>
 
             <div>
               <label>Violation / Reason</label>
-              <div id="banReasonRow" class="reason-row">
-                <button type="button" class="reason-btn active" data-reason="unknown">Auto</button>
-                <button type="button" class="reason-btn" data-reason="spam_bulk">Spam / Bulk</button>
-                <button type="button" class="reason-btn" data-reason="reports_blocks">Reports / Blocks</button>
-                <button type="button" class="reason-btn" data-reason="unofficial_client">Mod / Bot</button>
-                <button type="button" class="reason-btn" data-reason="tos_abuse">ToS Violation</button>
+              <div id="banReasonChips" class="reason-pills">
+                <button type="button" class="reason-chip selected" data-reason="unknown">Auto Check</button>
+                <button type="button" class="reason-chip" data-reason="spam_bulk">Spam / Bulk</button>
+                <button type="button" class="reason-chip" data-reason="reports_blocks">Reports / Blocks</button>
+                <button type="button" class="reason-chip" data-reason="unofficial_client">Mod / Bot</button>
+                <button type="button" class="reason-chip" data-reason="tos_abuse">ToS Violation</button>
               </div>
             </div>
 
             <div class="row">
-              <button id="banCheckBtn" class="action btn-go" type="button">Check Ban</button>
+              <button id="banCheckBtn" class="action btn-go" type="button">Check Ban Status</button>
               <button id="clearBanBtn" class="action btn-alt" type="button">Clear</button>
             </div>
 
-            <div id="banResultBox" class="box muted">Ready.</div>
+            <div id="banResultBox" class="box muted">Enter a number and tap Check Ban Status.</div>
           </section>
 
           <section class="card">
-            <h2>Spam / Group Broadcast</h2>
-            <p class="desc">Load joined groups, pick targets, and broadcast.</p>
+            <h2>Spam / Multi-Group Broadcast</h2>
+            <p class="desc">Load joined groups, select multiple targets, and broadcast.</p>
 
             <div class="row">
               <button id="loadGroupsBtn" class="action btn-go" type="button">Load Groups</button>
@@ -651,7 +732,7 @@
             </div>
 
             <div class="row">
-              <button id="broadcastBtn" class="action btn-go" type="button">Broadcast</button>
+              <button id="broadcastBtn" class="action btn-go" type="button">Send Broadcast</button>
             </div>
 
             <div id="broadcastBox" class="box muted">Idle.</div>
@@ -663,7 +744,12 @@
 
             <div>
               <label for="picTargetInput">Group JID / Target</label>
-              <input id="picTargetInput" type="text" placeholder="1203630...@g.us" autocomplete="off" />
+              <input
+                id="picTargetInput"
+                type="text"
+                placeholder="1203630...@g.us"
+                autocomplete="off"
+              />
             </div>
 
             <div>
@@ -675,7 +761,12 @@
 
             <div>
               <label for="picCaptionInput">Caption (Optional)</label>
-              <input id="picCaptionInput" type="text" placeholder="Caption..." autocomplete="off" />
+              <input
+                id="picCaptionInput"
+                type="text"
+                placeholder="Caption..."
+                autocomplete="off"
+              />
             </div>
 
             <div class="row">
@@ -694,53 +785,827 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const ACCESS_KEY = "REGENT105";
-    let adminKey = "";
-    let activeCode = "";
-    let resolvedGroup = null;
-    let selectedImageBase64 = "";
-    let selectedBanReason = "unknown";
-    let currentPage = 0;
+    (function () {
+      "use strict";
 
-    function $(id) {
-      return document.getElementById(id);
-    }
+      const ACCESS_KEY = "REGENT105";
+      let adminKey = "";
+      let activeCode = "";
+      let resolvedGroup = null;
+      let loadedGroups = [];
+      let selectedImageBase64 = "";
+      let selectedBanReason = "unknown";
+      let currentPage = 0;
 
-    function notify(msg) {
-      const toast = $("toast");
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.add("show");
-      clearTimeout(notify._t);
-      notify._t = setTimeout(() => toast.classList.remove("show"), 1800);
-    }
-
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function headers() {
-      return {
-        "Content-Type": "application/json",
-        "x-api-key": adminKey
-      };
-    }
-
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { ...options, signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
+      function $(id) {
+        try {
+          return document.getElementById(id) || null;
+        } catch (_) {
+          return null;
+        }
       }
-    }
 
-    function applyStatus(data) {
-      const statusLed = $("statusLed");
-      const statusText = $("statusText");
-      const pairBox = $("pai
+      function notify(msg) {
+        try {
+          const toast = $("toast");
+          if (!toast) return;
+          toast.textContent = String(msg || "");
+          toast.classList.add("show");
+          clearTimeout(notify._t);
+          notify._t = setTimeout(function () {
+            toast.classList.remove("show");
+          }, 1800);
+        } catch (_) {}
+      }
+
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function headers() {
+        return {
+          "Content-Type": "application/json",
+          "x-api-key": adminKey
+        };
+      }
+
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const opts = options || {};
+        const ms = typeof timeoutMs === "number" ? timeoutMs : 12000;
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = setTimeout(function () {
+          if (controller) {
+            try {
+              controller.abort();
+            } catch (_) {}
+          }
+        }, ms);
+
+        try {
+          const fetchOpts = controller
+            ? Object.assign({}, opts, { signal: controller.signal })
+            : opts;
+          return await fetch(url, fetchOpts);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function applyStatus(data) {
+        try {
+          const statusLed = $("statusLed");
+          const statusText = $("statusText");
+          const pairBox = $("pairBox");
+          const live = Boolean(data && data.connected);
+
+          if (statusLed) {
+            statusLed.className = "led " + (live ? "live" : "down");
+          }
+
+          if (live) {
+            if (statusText) statusText.textContent = "Connected";
+            if (pairBox) pairBox.innerHTML = '<div class="ok">Connected.</div>';
+          } else {
+            if (statusText) statusText.textContent = "Disconnected";
+            if (pairBox && data && data.pairingCode && !activeCode) {
+              activeCode = data.pairingCode;
+              pairBox.innerHTML =
+                '<div class="muted">Code:</div><div class="code-out">' +
+                esc(activeCode) +
+                "</div>";
+            }
+          }
+        } catch (_) {}
+      }
+
+      async function refreshStatus() {
+        if (!adminKey) return;
+        const statusLed = $("statusLed");
+        const statusText = $("statusText");
+
+        try {
+          const res = await fetchWithTimeout("/api/status", { headers: headers() }, 8000);
+          if (!res || !res.ok) {
+            if (statusLed) statusLed.className = "led down";
+            if (statusText) statusText.textContent = "Disconnected";
+            return;
+          }
+          const data = await res.json();
+          applyStatus(data);
+        } catch (_) {
+          if (statusLed) statusLed.className = "led down";
+          if (statusText) statusText.textContent = "Offline";
+        }
+      }
+
+      window.c8Unlock = function () {
+        try {
+          const gateScreen = $("gateScreen");
+          const gateKeyInput = $("gateKeyInput");
+          const gateMsg = $("gateMsg");
+          const mainShell = $("mainShell");
+          const candidate = gateKeyInput
+            ? String(gateKeyInput.value || "").trim()
+            : "";
+
+          if (candidate === ACCESS_KEY) {
+            adminKey = candidate;
+            if (gateMsg) gateMsg.textContent = "";
+            if (gateScreen) {
+              gateScreen.classList.add("hidden");
+              gateScreen.style.display = "none";
+            }
+            if (mainShell) {
+              mainShell.classList.remove("locked");
+              mainShell.style.display = "block";
+            }
+            notify("Unlocked");
+            refreshStatus().catch(function () {});
+          } else {
+            if (gateMsg) gateMsg.textContent = "Invalid access key. Enter REGENT105";
+            if (gateKeyInput && typeof gateKeyInput.focus === "function") {
+              gateKeyInput.focus();
+            }
+          }
+        } catch (err) {
+          const gateMsg = $("gateMsg");
+          if (gateMsg) {
+            gateMsg.textContent = "Unlock failed: " + (err && err.message ? err.message : "retry");
+          }
+        }
+      };
+
+      function bindAll() {
+        try {
+          const unlockBtn = $("unlockBtn");
+          const gateKeyInput = $("gateKeyInput");
+          const lockBtn = $("lockBtn");
+          const mainShell = $("mainShell");
+          const gateScreen = $("gateScreen");
+          const gateMsg = $("gateMsg");
+
+          const pagerTrack = $("pagerTrack");
+          const tabPage1Btn = $("tabPage1Btn");
+          const tabPage2Btn = $("tabPage2Btn");
+          const sideOrbitalBtn = $("sideOrbitalBtn");
+          const sideOrbitalLabel = $("sideOrbitalLabel");
+
+          const pairBox = $("pairBox");
+          const lookupBox = $("lookupBox");
+          const sendBox = $("sendBox");
+          const banResultBox = $("banResultBox");
+          const groupsList = $("groupsList");
+          const broadcastBox = $("broadcastBox");
+          const picPreview = $("picPreview");
+          const picBox = $("picBox");
+
+          if (unlockBtn && !unlockBtn._bound) {
+            unlockBtn._bound = true;
+            unlockBtn.addEventListener("click", window.c8Unlock);
+          }
+
+          if (gateKeyInput && !gateKeyInput._bound) {
+            gateKeyInput._bound = true;
+            gateKeyInput.addEventListener("keydown", function (e) {
+              if (e && e.key === "Enter") {
+                e.preventDefault();
+                window.c8Unlock();
+              }
+            });
+          }
+
+          if (lockBtn && !lockBtn._bound) {
+            lockBtn._bound = true;
+            lockBtn.addEventListener("click", function () {
+              adminKey = "";
+              if (gateKeyInput) gateKeyInput.value = "";
+              if (gateMsg) gateMsg.textContent = "";
+              if (mainShell) {
+                mainShell.classList.add("locked");
+                mainShell.style.display = "none";
+              }
+              if (gateScreen) {
+                gateScreen.classList.remove("hidden");
+                gateScreen.style.display = "grid";
+              }
+            });
+          }
+
+          function setPage(index) {
+            currentPage = index === 1 ? 1 : 0;
+            if (pagerTrack) {
+              pagerTrack.classList.toggle("page-two", currentPage === 1);
+            }
+            if (tabPage1Btn) {
+              tabPage1Btn.classList.toggle("active-tab", currentPage === 0);
+            }
+            if (tabPage2Btn) {
+              tabPage2Btn.classList.toggle("active-tab", currentPage === 1);
+            }
+            if (sideOrbitalBtn) {
+              sideOrbitalBtn.classList.toggle("flipped", currentPage === 1);
+            }
+            if (sideOrbitalLabel) {
+              sideOrbitalLabel.innerHTML =
+                currentPage === 0 ? "PAGE<br/>2 ↻" : "PAGE<br/>1 ↺";
+            }
+            try {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            } catch (_) {}
+          }
+
+          if (tabPage1Btn && !tabPage1Btn._bound) {
+            tabPage1Btn._bound = true;
+            tabPage1Btn.addEventListener("click", function () {
+              setPage(0);
+            });
+          }
+
+          if (tabPage2Btn && !tabPage2Btn._bound) {
+            tabPage2Btn._bound = true;
+            tabPage2Btn.addEventListener("click", function () {
+              setPage(1);
+            });
+          }
+
+          if (sideOrbitalBtn && !sideOrbitalBtn._bound) {
+            sideOrbitalBtn._bound = true;
+            sideOrbitalBtn.addEventListener("click", function () {
+              setPage(currentPage === 0 ? 1 : 0);
+            });
+          }
+
+          if (!document._c8SwipeBound) {
+            document._c8SwipeBound = true;
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            document.addEventListener(
+              "touchstart",
+              function (e) {
+                if (!mainShell || mainShell.classList.contains("locked")) return;
+                if (!e || !e.touches || !e.touches.length) return;
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+              },
+              { passive: true }
+            );
+
+            document.addEventListener(
+              "touchend",
+              function (e) {
+                if (!mainShell || mainShell.classList.contains("locked")) return;
+                if (!e || !e.changedTouches || !e.changedTouches.length) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                  if (dx < 0 && currentPage === 0) setPage(1);
+                  else if (dx > 0 && currentPage === 1) setPage(0);
+                }
+              },
+              { passive: true }
+            );
+          }
+
+          const syncBtn = $("syncBtn");
+          if (syncBtn && !syncBtn._bound) {
+            syncBtn._bound = true;
+            syncBtn.addEventListener("click", async function () {
+              notify("Syncing...");
+              await refreshStatus();
+              notify("Synced");
+            });
+          }
+
+          const pairBtn = $("pairBtn");
+          if (pairBtn && !pairBtn._bound) {
+            pairBtn._bound = true;
+            pairBtn.addEventListener("click", async function () {
+              if (!pairBox) return;
+              const phoneInput = $("phoneInput");
+              const phone = String(phoneInput ? phoneInput.value : "").replace(/\D/g, "");
+
+              if (phone.length < 8 || phone.length > 15) {
+                pairBox.innerHTML = '<span class="err">Enter valid number with country code.</span>';
+                return;
+              }
+
+              pairBox.innerHTML = '<span class="muted">Requesting code...</span>';
+              activeCode = "";
+
+              try {
+                const res = await fetchWithTimeout(
+                  "/api/pair",
+                  {
+                    method: "POST",
+                    headers: headers(),
+                    body: JSON.stringify({ phone: phone })
+                  },
+                  15000
+                );
+                const data = await res.json();
+
+                if (!res.ok || !data || !data.success) {
+                  pairBox.innerHTML =
+                    '<span class="err">' +
+                    esc((data && data.message) || "Pairing failed.") +
+                    "</span>";
+                  return;
+                }
+
+                if (data.alreadyConnected) {
+                  pairBox.innerHTML = '<div class="ok">Connected.</div>';
+                  await refreshStatus();
+                  return;
+                }
+
+                activeCode = data.code || "";
+                pairBox.innerHTML =
+                  '<div class="ok">Pairing Code</div><div class="code-out">' +
+                  esc(activeCode) +
+                  "</div>";
+              } catch (_) {
+                pairBox.innerHTML = '<span class="err">Pairing timed out or failed.</span>';
+              }
+            });
+          }
+
+          const copyCodeBtn = $("copyCodeBtn");
+          if (copyCodeBtn && !copyCodeBtn._bound) {
+            copyCodeBtn._bound = true;
+            copyCodeBtn.addEventListener("click", async function () {
+              if (!activeCode) return notify("No code yet");
+              try {
+                await navigator.clipboard.writeText(activeCode);
+                notify("Code copied");
+              } catch (_) {
+                notify("Copy failed");
+              }
+            });
+          }
+
+          const lookupBtn = $("lookupBtn");
+          if (lookupBtn && !lookupBtn._bound) {
+            lookupBtn._bound = true;
+            lookupBtn.addEventListener("click", async function () {
+              if (!lookupBox) return;
+              const linkInput = $("linkInput");
+              const link = String(linkInput ? linkInput.value : "").trim();
+
+              if (!link) {
+                lookupBox.innerHTML = '<span class="err">Paste a group link first.</span>';
+                return;
+              }
+
+              lookupBox.innerHTML = '<span class="muted">Looking up...</span>';
+              resolvedGroup = null;
+
+              try {
+                const res = await fetchWithTimeout(
+                  "/api/lookup-group",
+                  {
+                    method: "POST",
+                    headers: headers(),
+                    body: JSON.stringify({ link: link })
+                  },
+                  12000
+                );
+                const data = await res.json();
+
+                if (!res.ok || !data || !data.success || !data.jid) {
+                  lookupBox.innerHTML =
+                    '<span class="err">' +
+                    esc((data && data.message) || "Lookup failed.") +
+                    "</span>";
+                  return;
+                }
+
+                resolvedGroup = {
+                  name: data.name || "Unknown Group",
+                  jid: data.jid
+                };
+                lookupBox.innerHTML =
+                  '<div class="ok">Found</div>' +
+                  "<div><strong>Name:</strong> " +
+                  esc(resolvedGroup.name) +
+                  "</div>" +
+                  "<div><strong>JID:</strong> " +
+                  esc(resolvedGroup.jid) +
+                  "</div>";
+              } catch (_) {
+                lookupBox.innerHTML = '<span class="err">Lookup failed.</span>';
+              }
+            });
+          }
+
+          const copyJidBtn = $("copyJidBtn");
+          if (copyJidBtn && !copyJidBtn._bound) {
+            copyJidBtn._bound = true;
+            copyJidBtn.addEventListener("click", async function () {
+              if (!resolvedGroup || !resolvedGroup.jid) return notify("No JID yet");
+              try {
+                await navigator.clipboard.writeText(resolvedGroup.jid);
+                notify("JID copied");
+              } catch (_) {
+                notify("Copy failed");
+              }
+            });
+          }
+
+          const useJidBtn = $("useJidBtn");
+          if (useJidBtn && !useJidBtn._bound) {
+            useJidBtn._bound = true;
+            useJidBtn.addEventListener("click", function () {
+              if (!resolvedGroup || !resolvedGroup.jid) return notify("No JID yet");
+              const t = $("targetInput");
+              const p = $("picTargetInput");
+              if (t) t.value = resolvedGroup.jid;
+              if (p) p.value = resolvedGroup.jid;
+              notify("Target filled");
+            });
+          }
+
+          const sendBtn = $("sendBtn");
+          if (sendBtn && !sendBtn._bound) {
+            sendBtn._bound = true;
+            sendBtn.addEventListener("click", async function () {
+              if (!sendBox) return;
+              const targetInput = $("targetInput");
+              const msgInput = $("msgInput");
+              const target = String(targetInput ? targetInput.value : "").trim();
+              const message = String(msgInput ? msgInput.value : "").trim();
+
+              if (!target || !message) {
+                sendBox.innerHTML = '<span class="err">Target and message required.</span>';
+                return;
+              }
+
+              sendBox.innerHTML = '<span class="muted">Sending...</span>';
+
+              try {
+                const res = await fetchWithTimeout(
+                  "/api/send",
+                  {
+                    method: "POST",
+                    headers: headers(),
+                    body: JSON.stringify({ target: target, message: message })
+                  },
+                  12000
+                );
+                const data = await res.json();
+
+                if (!res.ok || !data || !data.success) {
+                  sendBox.innerHTML =
+                    '<span class="err">' +
+                    esc((data && data.message) || "Send failed.") +
+                    "</span>";
+                  return;
+                }
+
+                sendBox.innerHTML = '<span class="ok">Sent.</span>';
+                if (msgInput) msgInput.value = "";
+              } catch (_) {
+                sendBox.innerHTML = '<span class="err">Send failed.</span>';
+              }
+            });
+          }
+
+          document.querySelectorAll("#banReasonChips .reason-chip").forEach(function (chip) {
+            if (!chip._bound) {
+              chip._bound = true;
+              chip.addEventListener("click", function () {
+                document.querySelectorAll("#banReasonChips .reason-chip").forEach(function (c) {
+                  c.classList.remove("selected");
+                });
+                chip.classList.add("selected");
+                selectedBanReason = chip.getAttribute("data-reason") || "unknown";
+              });
+            }
+          });
+
+          const banCheckBtn = $("banCheckBtn");
+          if (banCheckBtn && !banCheckBtn._bound) {
+            banCheckBtn._bound = true;
+            banCheckBtn.addEventListener("click", async function () {
+              if (!banResultBox) return;
+              const banPhoneInput = $("banPhoneInput");
+              const phone = String(banPhoneInput ? banPhoneInput.value : "").replace(/\D/g, "");
+
+              if (phone.length < 8 || phone.length > 15) {
+                banResultBox.innerHTML = '<span class="err">Enter valid number with country code.</span>';
+                return;
+              }
+
+              banResultBox.innerHTML = '<span class="muted">Checking ban status...</span>';
+
+              try {
+                const res = await fetchWithTimeout(
+                  "/api/ban-check",
+                  {
+                    method: "POST",
+                    headers: headers(),
+                    body: JSON.stringify({ phone: phone, reason: selectedBanReason })
+                  },
+                  12000
+                );
+                const data = await res.json();
+
+                if (!res.ok || !data || !data.success) {
+                  banResultBox.innerHTML =
+                    '<span class="err">' +
+                    esc((data && data.message) || "Ban check failed.") +
+                    "</span>";
+                  return;
+                }
+
+                const statusClass =
+                  data.banned === true ? "err" : data.existsOnWa === true ? "ok" : "warn";
+                const waPresenceText =
+                  data.existsOnWa === true
+                    ? "Active on WhatsApp"
+                    : data.existsOnWa === false
+                      ? "Unreachable / Banned"
+                      : "Socket Offline";
+
+                banResultBox.innerHTML =
+                  '<div class="' +
+                  statusClass +
+                  '"><strong>Status:</strong> ' +
+                  esc(data.status) +
+                  "</div>" +
+                  "<div><strong>Number:</strong> +" +
+                  esc(data.phone) +
+                  " (" +
+                  esc(waPresenceText) +
+                  ")</div>" +
+                  "<div><strong>Ban Type:</strong> " +
+                  esc(data.banType) +
+                  "</div>" +
+                  "<div><strong>Violation:</strong> " +
+                  esc(data.violation) +
+                  "</div>" +
+                  '<div class="muted" style="margin-top:4px;">' +
+                  esc(data.detail) +
+                  "</div>";
+              } catch (_) {
+                banResultBox.innerHTML = '<span class="err">Ban check timed out or failed.</span>';
+              }
+            });
+          }
+
+          const clearBanBtn = $("clearBanBtn");
+          if (clearBanBtn && !clearBanBtn._bound) {
+            clearBanBtn._bound = true;
+            clearBanBtn.addEventListener("click", function () {
+              const banPhoneInput = $("banPhoneInput");
+              if (banPhoneInput) banPhoneInput.value = "";
+              selectedBanReason = "unknown";
+              document.querySelectorAll("#banReasonChips .reason-chip").forEach(function (c) {
+                c.classList.toggle("selected", c.getAttribute("data-reason") === "unknown");
+              });
+              if (banResultBox) {
+                banResultBox.innerHTML = "Enter a number and tap Check Ban Status.";
+              }
+            });
+          }
+
+          function renderGroupsList(groups) {
+            if (!groupsList) return;
+            const list = Array.isArray(groups) ? groups : [];
+            if (!list.length) {
+              groupsList.innerHTML = '<span class="muted">No groups found.</span>';
+              return;
+            }
+
+            groupsList.innerHTML = list
+              .map(function (g) {
+                return (
+                  '<div class="group-row">' +
+                  '<label class="group-check">' +
+                  '<input type="checkbox" class="bcast-chk" value="' +
+                  esc(g.jid) +
+                  '" />' +
+                  '<span class="group-name">' +
+                  esc(g.name) +
+                  " (" +
+                  esc(g.size) +
+                  ")</span>" +
+                  "</label>" +
+                  '<button class="pill-btn" type="button" data-pic-jid="' +
+                  esc(g.jid) +
+                  '">Pic</button>' +
+                  "</div>"
+                );
+              })
+              .join("");
+
+            groupsList.querySelectorAll("button[data-pic-jid]").forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                const jid = btn.getAttribute("data-pic-jid") || "";
+                const p = $("picTargetInput");
+                const t = $("targetInput");
+                if (p) p.value = jid;
+                if (t) t.value = jid;
+                notify("Group JID set");
+              });
+            });
+          }
+
+          const loadGroupsBtn = $("loadGroupsBtn");
+          if (loadGroupsBtn && !loadGroupsBtn._bound) {
+            loadGroupsBtn._bound = true;
+            loadGroupsBtn.addEventListener("click", async function () {
+              if (!groupsList) return;
+              groupsList.innerHTML = '<span class="muted">Loading groups...</span>';
+
+              try {
+                const res = await fetchWithTimeout("/api/groups", { headers: headers() }, 15000);
+                const data = await res.json();
+
+                if (!res.ok || !data || !data.success) {
+                  groupsList.innerHTML =
+                    '<span class="err">' +
+                    esc((data && data.message) || "Could not load groups.") +
+                    "</span>";
+                  return;
+                }
+
+                loadedGroups = Array.isArray(data.groups) ? data.groups : [];
+                renderGroupsList(loadedGroups);
+                notify("Loaded " + loadedGroups.length + " groups");
+              } catch (_) {
+                groupsList.innerHTML = '<span class="err">Failed to load groups.</span>';
+              }
+            });
+          }
+
+          const selectAllGroupsBtn = $("selectAllGroupsBtn");
+          if (selectAllGroupsBtn && !selectAllGroupsBtn._bound) {
+            selectAllGroupsBtn._bound = true;
+            selectAllGroupsBtn.addEventListener("click", function () {
+              if (!groupsList) return;
+              const boxes = groupsList.querySelectorAll(".bcast-chk");
+              if (!boxes.length) return notify("Load groups first");
+              const allChecked = Array.from(boxes).every(function (cb) {
+                return cb.checked;
+              });
+              boxes.forEach(function (cb) {
+                cb.checked = !allChecked;
+              });
+            });
+          }
+
+          const broadcastBtn = $("broadcastBtn");
+          if (broadcastBtn && !broadcastBtn._bound) {
+            broadcastBtn._bound = true;
+            broadcastBtn.addEventListener("click", async function () {
+              if (!groupsList || !broadcastBox) return;
+              const targets = Array.from(groupsList.querySelectorAll(".bcast-chk:checked")).map(
+                function (cb) {
+                  return cb.value;
+                }
+              );
+              const broadcastMsg = $("broadcastMsg");
+              const message = String(broadcastMsg ? broadcastMsg.value : "").trim();
+
+              if (!targets.length) {
+                broadcastBox.innerHTML = '<span class="err">Select at least one group.</span>';
+                return;
+              }
+              if (!message) {
+                broadcastBox.innerHTML = '<span class="err">Enter a broadcast message.</span>';
+                return;
+              }
+
+              broadcastBox.innerHTML =
+                '<span class="muted">Broadcasting to ' + targets.length + " group(s)...</span>";
+
+              try {
+                const res = await fetchWithTimeout(
+                  "/api/broadcast",
+                  {
+                    method: "POST",
+                    headers: headers(),
+                    body: JSON.stringify({ targets: targets, message: message })
+                  },
+                  60000
+                );
+                const data = await res.json();
+
+                if (!res.ok || !data || !data.success) {
+                  broadcastBox.innerHTML =
+                    '<span class="err">' +
+                    esc((data && data.message) || "Broadcast failed.") +
+                    "</span>";
+                  return;
+                }
+
+                broadcastBox.innerHTML =
+                  '<span class="ok">' +
+                  esc(data.message || "Broadcast complete.") +
+                  "</span>";
+                if (broadcastMsg) broadcastMsg.value = "";
+              } catch (_) {
+                broadcastBox.innerHTML = '<span class="err">Broadcast failed or timed out.</span>';
+              }
+            });
+          }
+
+          const picFileInput = $("picFileInput");
+          if (picFileInput && !picFileInput._bound) {
+            picFileInput._bound = true;
+            picFileInput.addEventListener("change", function (e) {
+              const file = e && e.target && e.target.files ? e.target.files[0] : null;
+              selectedImageBase64 = "";
+
+              if (!file) {
+                if (picPreview) picPreview.classList.remove("show");
+                if (picBox) picBox.textContent = "No picture selected.";
+                return;
+              }
+
+              const reader = new FileReader();
+              reader.onload = function () {
+                selectedImageBase64 = typeof reader.result === "string" ? reader.result : "";
+                if (selectedImageBase64) {
+                  if (picPreview) {
+                    picPreview.src = selectedImageBase64;
+                    picPreview.classList.add("show");
+                  }
+                  if (picBox) {
+                    picBox.innerHTML = '<span class="ok">Ready:</span> ' + esc(file.name);
+                  }
+                }
+              };
+              reader.readAsDataURL(file);
+            });
+          }
+
+          const sendPicBtn = $("sendPicBtn");
+          if (sendPicBtn && !sendPicBtn._bound) {
+            sendPicBtn._bound = true;
+            sendPicBtn.addEventListener("click", async function () {
+              if (!picBox) return;
+              const picTargetInput = $("picTargetInput");
+              const picCaptionInput = $("picCaptionInput");
+              const target = String(picTargetInput ? picTargetInput.value : "").trim();
+              const caption = String(picCaptionInput ? picCaptionInput.value : "").trim();
+
+              if (!target) {
+                picBox.innerHTML = '<span class="err">Enter a group JID or target.</span>';
+                return;
+              }
+              if (!selectedImageBase64) {
+                picBox.innerHTML = '<span class="err">Choose a picture first.</span>';
+                return;
+              }
+
+              picBox.innerHTML = '<span class="muted">Sending picture...</span>';
+
+              try {
+                const res = await fetchWithTimeout(
+                  "/api/send-image",
+                  {
+                    method: "POST",
+                    headers: headers(),
+                    body: JSON.stringify({
+                      target: target,
+                      caption: caption,
+                      imageBase64: selectedImageBase64
+                    })
+                  },
+                  20000
+                );
+                const data = await res.json();
+
+                if (!res.ok || !data || !data.success) {
+                  picBox.innerHTML =
+                    '<span class="err">' +
+                    esc((data && data.message) || "Picture send failed.") +
+                    "</span>";
+                  return;
+                }
+
+                picBox.innerHTML = '<span class="ok">Picture sent.</span>';
+                if (picCaptionInput) picCaptionInput.value = "";
+              } catch (_) {
+                picBox.innerHTML = '<span class="err">Failed to send picture.</span>';
+              }
+            });
+          }
+        } catch (_) {}
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bindAll);
+      } else {
+        bindAll();
+      }
+    })();
+  </script>
+</body>
+</html>
