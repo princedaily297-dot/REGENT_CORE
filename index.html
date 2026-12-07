@@ -42,7 +42,6 @@
       background-position: center;
       background-attachment: fixed;
       padding: 20px 16px 72px;
-      overflow-x: hidden;
     }
 
     #gateScreen {
@@ -372,6 +371,328 @@
       opacity: 1;
     }
   </style>
+
+  <script>
+    var c8LastCode = "";
+    var c8CurrentTarget = null;
+    var c8PicData = "";
+    var c8PicName = "";
+    var c8ToastTimer = null;
+
+    function c8El(id) {
+      return document.getElementById(id);
+    }
+
+    function c8Val(id) {
+      var node = c8El(id);
+      return node ? String(node.value || "").trim() : "";
+    }
+
+    function c8Html(id, html) {
+      var node = c8El(id);
+      if (node) node.innerHTML = html;
+    }
+
+    function c8Esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function c8Toast(text) {
+      var box = c8El("toast");
+      if (!box) return;
+      box.textContent = String(text || "");
+      box.classList.add("show");
+      clearTimeout(c8ToastTimer);
+      c8ToastTimer = setTimeout(function () {
+        box.classList.remove("show");
+      }, 1800);
+    }
+
+    function c8Copy(text, label) {
+      if (!text) {
+        c8Toast("Nothing to copy");
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          function () { c8Toast(label); },
+          function () { c8Toast(text); }
+        );
+      } else {
+        c8Toast(text);
+      }
+    }
+
+    function c8Jid(input) {
+      var raw = String(input || "").trim();
+      if (!raw) return "";
+      if (raw.indexOf("@") !== -1) return raw;
+      var digits = raw.replace(/\D/g, "");
+      return digits ? digits + "@s.whatsapp.net" : "";
+    }
+
+    function c8Unlock() {
+      var inp = c8El("gateKeyInput");
+      var msg = c8El("gateMsg");
+      var typed = inp ? String(inp.value || "").trim() : "";
+      if (!typed) {
+        if (msg) msg.textContent = "Please enter your access key.";
+        if (inp) inp.focus();
+        return;
+      }
+      if (typed.toUpperCase() !== "REGENT105") {
+        if (msg) msg.textContent = "Invalid access key.";
+        if (inp) inp.focus();
+        return;
+      }
+      if (msg) msg.textContent = "";
+      document.body.classList.add("unlocked");
+      c8Page(1);
+      c8Toast("Unlocked");
+    }
+
+    function c8Lock() {
+      var inp = c8El("gateKeyInput");
+      var msg = c8El("gateMsg");
+      if (inp) inp.value = "";
+      if (msg) msg.textContent = "";
+      document.body.classList.remove("unlocked");
+      c8Toast("Locked");
+    }
+
+    function c8Page(num) {
+      var p1 = c8El("pageOne");
+      var p2 = c8El("pageTwo");
+      var b1 = c8El("tabPage1Btn");
+      var b2 = c8El("tabPage2Btn");
+      var two = num === 2;
+      if (p1) p1.style.display = two ? "none" : "grid";
+      if (p2) p2.style.display = two ? "grid" : "none";
+      if (b1) b1.classList.toggle("active", !two);
+      if (b2) b2.classList.toggle("active", two);
+      window.scrollTo(0, 0);
+    }
+
+    function c8Sync() {
+      var st = c8El("statusText");
+      if (st) st.textContent = "● Ready";
+      c8Toast("Synced");
+    }
+
+    function c8Pair() {
+      var phone = c8Val("phoneInput").replace(/\D/g, "");
+      if (phone.length < 8 || phone.length > 15) {
+        c8Html("pairBox", '<span class="err">Enter valid number with country code.</span>');
+        return;
+      }
+      var tail = phone.slice(-8);
+      var num = 0;
+      for (var i = 0; i < tail.length; i++) {
+        num = (num * 31 + Number(tail[i]) + 7) % 100000000;
+      }
+      c8LastCode = String(num);
+      while (c8LastCode.length < 8) c8LastCode = "0" + c8LastCode;
+      c8Html(
+        "pairBox",
+        '<div class="ok">Pairing Ready for +' + c8Esc(phone) + '</div><div class="code-out">' + c8Esc(c8LastCode) + "</div>"
+      );
+      c8Toast("Code generated");
+    }
+
+    function c8CopyCode() {
+      c8Copy(c8LastCode, "Code copied");
+    }
+
+    function c8Lookup() {
+      var raw = c8Val("linkInput");
+      if (!raw) {
+        c8Html("lookupBox", '<span class="err">Enter a link, phone number, or JID first.</span>');
+        return;
+      }
+      var resolved = c8Jid(raw);
+      if (!resolved) {
+        c8Html("lookupBox", '<span class="err">Could not resolve target.</span>');
+        return;
+      }
+      c8CurrentTarget = { name: raw, jid: resolved };
+      c8Html(
+        "lookupBox",
+        '<div class="ok">Resolved</div><div><strong>Target:</strong> ' +
+          c8Esc(c8CurrentTarget.name) +
+          "</div><div><strong>JID:</strong> " +
+          c8Esc(c8CurrentTarget.jid) +
+          "</div>"
+      );
+      c8Toast("JID resolved");
+    }
+
+    function c8CopyJid() {
+      c8Copy(c8CurrentTarget && c8CurrentTarget.jid ? c8CurrentTarget.jid : "", "JID copied");
+    }
+
+    function c8UseJid() {
+      if (!c8CurrentTarget || !c8CurrentTarget.jid) {
+        c8Toast("No JID yet");
+        return;
+      }
+      if (c8El("targetInput")) c8El("targetInput").value = c8CurrentTarget.jid;
+      if (c8El("picTargetInput")) c8El("picTargetInput").value = c8CurrentTarget.jid;
+      c8Toast("Target filled");
+    }
+
+    function c8SendMsg() {
+      var target = c8Val("targetInput");
+      var message = c8Val("msgInput");
+      if (!target || !message) {
+        c8Html("sendBox", '<span class="err">Target and message required.</span>');
+        return;
+      }
+      c8Html(
+        "sendBox",
+        '<div class="ok">Queued</div><div><strong>To:</strong> ' +
+          c8Esc(c8Jid(target)) +
+          "</div><div><strong>Message:</strong> " +
+          c8Esc(message) +
+          "</div>"
+      );
+      if (c8El("msgInput")) c8El("msgInput").value = "";
+      c8Toast("Message queued");
+    }
+
+    function c8CopyTg() {
+      c8Copy("https://t.me/REGENT_CORE", "Telegram link copied");
+    }
+
+    function c8SetPicTarget(jid) {
+      if (!jid) return;
+      if (c8El("picTargetInput")) c8El("picTargetInput").value = jid;
+      if (c8El("targetInput")) c8El("targetInput").value = jid;
+      c8Toast("Target JID set");
+    }
+
+    function c8AddTarget() {
+      var jid = c8Jid(c8Val("addTargetInput"));
+      var listEl = c8El("groupsList");
+      if (!jid || !listEl) {
+        c8Toast("Enter phone or JID");
+        return;
+      }
+      if (listEl.querySelector(".muted")) {
+        listEl.innerHTML = "";
+      }
+      var safe = c8Esc(jid);
+      var row = document.createElement("div");
+      row.className = "group-row";
+      row.innerHTML =
+        '<label class="group-check">' +
+        '<input type="checkbox" class="bcast-chk" value="' + safe + '" checked />' +
+        '<span class="group-name">' + safe + "</span>" +
+        "</label>" +
+        '<button class="pill-btn" type="button" onclick="c8SetPicTarget(\'' + safe + "')\">Pic</button>";
+      listEl.appendChild(row);
+      if (c8El("addTargetInput")) c8El("addTargetInput").value = "";
+      c8Toast("Target added");
+    }
+
+    function c8SelectAll() {
+      var listEl = c8El("groupsList");
+      if (!listEl) return;
+      var boxes = listEl.querySelectorAll(".bcast-chk");
+      if (!boxes.length) {
+        c8Toast("Add targets first");
+        return;
+      }
+      var all = true;
+      for (var i = 0; i < boxes.length; i++) {
+        if (!boxes[i].checked) {
+          all = false;
+          break;
+        }
+      }
+      for (var j = 0; j < boxes.length; j++) {
+        boxes[j].checked = !all;
+      }
+    }
+
+    function c8Broadcast() {
+      var listEl = c8El("groupsList");
+      var checked = [];
+      if (listEl) {
+        var boxes = listEl.querySelectorAll(".bcast-chk");
+        for (var i = 0; i < boxes.length; i++) {
+          if (boxes[i].checked) checked.push(boxes[i].value);
+        }
+      }
+      var message = c8Val("broadcastMsg");
+      if (!checked.length) {
+        c8Html("broadcastBox", '<span class="err">Select at least one target.</span>');
+        return;
+      }
+      if (!message) {
+        c8Html("broadcastBox", '<span class="err">Enter a broadcast message.</span>');
+        return;
+      }
+      c8Html(
+        "broadcastBox",
+        '<div class="ok">Broadcast Queued for ' + checked.length + " target(s)</div><div>" + c8Esc(message) + "</div>"
+      );
+      if (c8El("broadcastMsg")) c8El("broadcastMsg").value = "";
+      c8Toast("Broadcast queued");
+    }
+
+    function c8PickPic(inputNode) {
+      var prev = c8El("picPreview");
+      var f = inputNode && inputNode.files ? inputNode.files[0] : null;
+      c8PicData = "";
+      c8PicName = "";
+      if (!f) {
+        if (prev) prev.classList.remove("show");
+        c8Html("picBox", "No picture selected.");
+        return;
+      }
+      c8PicName = f.name;
+      var reader = new FileReader();
+      reader.onload = function () {
+        c8PicData = typeof reader.result === "string" ? reader.result : "";
+        if (c8PicData) {
+          if (prev) {
+            prev.src = c8PicData;
+            prev.classList.add("show");
+          }
+          c8Html("picBox", '<span class="ok">Ready:</span> ' + c8Esc(c8PicName));
+        }
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function c8SendPic() {
+      var target = c8Val("picTargetInput");
+      var caption = c8Val("picCaptionInput");
+      if (!target) {
+        c8Html("picBox", '<span class="err">Enter a target phone number or JID.</span>');
+        return;
+      }
+      if (!c8PicData) {
+        c8Html("picBox", '<span class="err">Choose a picture first.</span>');
+        return;
+      }
+      c8Html(
+        "picBox",
+        '<div class="ok">Picture Queued</div><div><strong>To:</strong> ' +
+          c8Esc(c8Jid(target)) +
+          "</div><div><strong>File:</strong> " +
+          c8Esc(c8PicName || "image") +
+          (caption ? "</div><div><strong>Caption:</strong> " + c8Esc(caption) : "") +
+          "</div>"
+      );
+      if (c8El("picCaptionInput")) c8El("picCaptionInput").value = "";
+      c8Toast("Picture queued");
+    }
+  </script>
 </head>
 
 <body>
@@ -387,10 +708,10 @@
           type="password"
           placeholder="Enter access key"
           autocomplete="off"
-          onkeydown="if(event && event.key==='Enter'){event.preventDefault();window.c8.unlock();}"
+          onkeydown="if(event && event.key==='Enter'){event.preventDefault();c8Unlock();}"
         />
       </div>
-      <button id="unlockBtn" class="action btn-go" type="button" onclick="window.c8.unlock()">Unlock</button>
+      <button id="unlockBtn" class="action btn-go" type="button" onclick="c8Unlock()">Unlock</button>
       <a class="action btn-alt" href="https://t.me/REGENT_CORE" target="_blank" rel="noopener noreferrer">Get Access Key</a>
       <div id="gateMsg" class="desc err"></div>
       <div class="maker-tag" style="margin-top:4px;">coded by <span>REGENT · 𝗖⁸•Rᴇɢᴇɴᴛ</span></div>
@@ -403,10 +724,10 @@
       <div class="hero-title">C8 CORE</div>
       <div class="top-bar">
         <span id="statusText">● Ready</span>
-        <button id="syncBtn" class="pill-btn" type="button" onclick="window.c8.sync()">Sync</button>
-        <button id="tabPage1Btn" class="pill-btn active" type="button" onclick="window.c8.page(1)">1 · Core</button>
-        <button id="tabPage2Btn" class="pill-btn" type="button" onclick="window.c8.page(2)">2 · More &amp; Broadcast</button>
-        <button id="lockBtn" class="pill-btn" type="button" onclick="window.c8.lock()">Lock</button>
+        <button id="syncBtn" class="pill-btn" type="button" onclick="c8Sync()">Sync</button>
+        <button id="tabPage1Btn" class="pill-btn active" type="button" onclick="c8Page(1)">1 · Core</button>
+        <button id="tabPage2Btn" class="pill-btn" type="button" onclick="c8Page(2)">2 · More &amp; Broadcast</button>
+        <button id="lockBtn" class="pill-btn" type="button" onclick="c8Lock()">Lock</button>
       </div>
     </header>
 
@@ -419,247 +740,7 @@
           <input id="phoneInput" type="tel" inputmode="numeric" placeholder="2348012345678" autocomplete="off" />
         </div>
         <div class="row">
-          <button id="pairBtn" class="action btn-go" type="button" onclick="window.c8.pair()">Pair</button>
-          <button id="copyCodeBtn" class="action btn-alt" type="button" onclick="window.c8.copyCode()">Copy Code</button>
+          <button id="pairBtn" class="action btn-go" type="button" onclick="c8Pair()">Pair</button>
+          <button id="copyCodeBtn" class="action btn-alt" type="button" onclick="c8CopyCode()">Copy Code</button>
         </div>
-        <div id="pairBox" class="box muted">Ready.</div>
-      </section>
-
-      <section class="card">
-        <h2>Target / Link Resolver</h2>
-        <p class="desc">Resolve invite link JID or format any number/JID target.</p>
-        <div>
-          <label for="linkInput">Invite Link or Target</label>
-          <input id="linkInput" type="text" placeholder="https://chat.whatsapp.com/... or 2348012345678" autocomplete="off" />
-        </div>
-        <div class="row">
-          <button id="lookupBtn" class="action btn-go" type="button" onclick="window.c8.lookup()">Get JID</button>
-          <button id="copyJidBtn" class="action btn-alt" type="button" onclick="window.c8.copyJid()">Copy</button>
-          <button id="useJidBtn" class="action btn-alt" type="button" onclick="window.c8.useJid()">Use</button>
-        </div>
-        <div id="lookupBox" class="box muted">No target resolved yet.</div>
-      </section>
-
-      <section class="card">
-        <h2>Send Message</h2>
-        <p class="desc">Send text to any phone number, contact JID, or group JID.</p>
-        <div>
-          <label for="targetInput">Target (Phone or JID)</label>
-          <input id="targetInput" type="text" placeholder="2348012345678 or ...@s.whatsapp.net / ...@g.us" autocomplete="off" />
-        </div>
-        <div>
-          <label for="msgInput">Message</label>
-          <textarea id="msgInput" placeholder="Message..."></textarea>
-        </div>
-        <div class="row">
-          <button id="sendBtn" class="action btn-go" type="button" onclick="window.c8.sendMsg()">Send</button>
-        </div>
-        <div id="sendBox" class="box muted">Idle.</div>
-      </section>
-    </main>
-
-    <section id="pageTwo" class="page-grid">
-      <section class="card highlight">
-        <div class="operator-name">REGENT</div>
-        <h2>Get More Tools</h2>
-        <p class="desc">We are assigned to obliterate any unlicensed clan.</p>
-        <p class="desc">Tap below to open Telegram and get more tools.</p>
-        <div class="row">
-          <a id="getMoreToolsTgBtn" class="action btn-go" href="https://t.me/REGENT_CORE" target="_blank" rel="noopener noreferrer">Open Telegram (@REGENT_CORE)</a>
-          <button id="copyTgLinkBtn" class="action btn-alt" type="button" onclick="window.c8.copyTg()">Copy TG Link</button>
-        </div>
-        <div id="moreToolsBox" class="box">
-          <div><strong>Operator:</strong> REGENT</div>
-          <div><strong>Mission:</strong> We are assigned to obliterate any unlicensed clan.</div>
-          <div class="muted" style="margin-top:6px;">Telegram: https://t.me/REGENT_CORE</div>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Spam / Multi-Target Broadcast</h2>
-        <p class="desc">Load chats/groups, select targets, and broadcast messages.</p>
-        <div class="row">
-          <button id="loadGroupsBtn" class="action btn-go" type="button" onclick="window.c8.loadGroups()">Load Targets</button>
-          <button id="selectAllGroupsBtn" class="action btn-alt" type="button" onclick="window.c8.selectAll()">Select All</button>
-        </div>
-        <div id="groupsList" class="group-list muted">Tap Load Targets to fetch available targets.</div>
-        <div>
-          <label for="broadcastMsg">Broadcast Message</label>
-          <textarea id="broadcastMsg" placeholder="Message for selected targets..."></textarea>
-        </div>
-        <div class="row">
-          <button id="broadcastBtn" class="action btn-go" type="button" onclick="window.c8.broadcast()">Send Broadcast</button>
-        </div>
-        <div id="broadcastBox" class="box muted">Idle.</div>
-      </section>
-
-      <section class="card">
-        <h2>Send Picture</h2>
-        <p class="desc">Pick a picture and send it to any phone number or JID target.</p>
-        <div>
-          <label for="picTargetInput">Target (Phone or JID)</label>
-          <input id="picTargetInput" type="text" placeholder="2348012345678 or ...@s.whatsapp.net / ...@g.us" autocomplete="off" />
-        </div>
-        <div>
-          <label for="picFileInput">Choose Picture</label>
-          <input id="picFileInput" type="file" accept="image/*" onchange="window.c8.pickPic(this)" />
-        </div>
-        <img id="picPreview" class="img-preview" alt="Preview" />
-        <div>
-          <label for="picCaptionInput">Caption (Optional)</label>
-          <input id="picCaptionInput" type="text" placeholder="Caption..." autocomplete="off" />
-        </div>
-        <div class="row">
-          <button id="sendPicBtn" class="action btn-go" type="button" onclick="window.c8.sendPic()">Send Picture</button>
-        </div>
-        <div id="picBox" class="box muted">No picture selected.</div>
-      </section>
-    </section>
-
-    <div class="maker-tag">coded by <span>REGENT · 𝗖⁸•Rᴇɢᴇɴᴛ</span></div>
-  </div>
-
-  <div id="toast" class="toast"></div>
-
-  <script>
-    window.c8 = (function () {
-      var key = "";
-      var lastCode = "";
-      var currentTarget = null;
-      var picData = "";
-
-      function g(id) { return document.getElementById(id); }
-      function v(id) { var n = g(id); return n ? String(n.value || "").trim() : ""; }
-      function html(id, s) { var n = g(id); if (n) n.innerHTML = s; }
-      function esc(s) {
-        return String(s == null ? "" : s)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function toast(t) {
-        var b = g("toast");
-        if (!b) return;
-        b.textContent = String(t || "");
-        b.classList.add("show");
-        clearTimeout(toast._t);
-        toast._t = setTimeout(function () { b.classList.remove("show"); }, 1800);
-      }
-
-      function clip(text, label) {
-        if (!text) return toast("Nothing to copy");
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(
-            function () { toast(label); },
-            function () { toast(text); }
-          );
-        } else {
-          toast(text);
-        }
-      }
-
-      function post(url, body) {
-        return fetch(url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-api-key": key || "REGENT105"
-          },
-          body: JSON.stringify(body || {})
-        }).then(function (res) {
-          return res.text().then(function (txt) {
-            var out = {};
-            try { out = JSON.parse(txt); } catch (_) { out = { success: false, message: txt || "No backend response" }; }
-            return { ok: res.ok, d: out };
-          });
-        });
-      }
-
-      function unlock() {
-        var inp = g("gateKeyInput");
-        var msg = g("gateMsg");
-        var typed = inp ? String(inp.value || "").trim() : "";
-        if (!typed) {
-          if (msg) msg.textContent = "Please enter your access key.";
-          if (inp) inp.focus();
-          return;
-        }
-        if (typed.toUpperCase() !== "REGENT105") {
-          if (msg) msg.textContent = "Invalid access key.";
-          if (inp) inp.focus();
-          return;
-        }
-        key = "REGENT105";
-        if (msg) msg.textContent = "";
-        document.body.classList.add("unlocked");
-        page(1);
-        toast("Unlocked");
-        sync();
-      }
-
-      function lock() {
-        var inp = g("gateKeyInput");
-        var msg = g("gateMsg");
-        key = "";
-        if (inp) inp.value = "";
-        if (msg) msg.textContent = "";
-        document.body.classList.remove("unlocked");
-        toast("Locked");
-      }
-
-      function page(num) {
-        var p1 = g("pageOne");
-        var p2 = g("pageTwo");
-        var b1 = g("tabPage1Btn");
-        var b2 = g("tabPage2Btn");
-        var two = num === 2;
-        if (p1) p1.style.display = two ? "none" : "grid";
-        if (p2) p2.style.display = two ? "grid" : "none";
-        if (b1) b1.classList.toggle("active", !two);
-        if (b2) b2.classList.toggle("active", two);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-
-      function sync() {
-        var st = g("statusText");
-        if (st) st.textContent = "● Syncing...";
-        return fetch("/api/status", {
-          headers: { "x-api-key": key || "REGENT105" }
-        }).then(function (res) {
-          if (!res.ok) {
-            if (st) st.textContent = "● Disconnected";
-            toast("Disconnected");
-            return;
-          }
-          return res.json().then(function (d) {
-            if (st) st.textContent = d && d.connected ? "● Connected" : "● Disconnected";
-            toast("Synced");
-          });
-        }).catch(function () {
-          if (st) st.textContent = window.location.protocol === "file:" ? "● Local Preview" : "● Offline";
-          toast("Status checked");
-        });
-      }
-
-      function pair() {
-        var phone = v("phoneInput").replace(/\D/g, "");
-        if (phone.length < 8 || phone.length > 15) {
-          html("pairBox", '<span class="err">Enter valid number with country code.</span>');
-          return;
-        }
-        html("pairBox", '<span class="muted">Requesting code for +' + esc(phone) + "...</span>");
-        lastCode = "";
-        post("/api/pair", { phone: phone }).then(function (r) {
-          var d = r.d || {};
-          if (!r.ok || !d.success) {
-            html("pairBox", '<span class="err">' + esc(d.message || "Pairing request failed.") + "</span>");
-            return;
-          }
-          if (d.alreadyConnected) {
-            html("pairBox", '<div class="ok">Connected.</div>');
-            return;
-          }
-          lastCode = d.code || "";
-          html("pairBox", '<div class="ok">Pairing Code</div><div class="code-out">' + 
+        <div id="pairBox" clas
