@@ -2,16 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C8 CORE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>C8 CORE — REGENT</title>
 
   <style>
+    /* =====================================================================
+       1. THEME VARIABLES & BASE RESET
+       ===================================================================== */
+
     :root {
       --bg-img: url("https://i.ibb.co/nMjxdHqM/IMG-20261205-123403-200.jpg");
       --glass: rgba(8, 13, 26, 0.88);
       --glass-dark: rgba(4, 8, 16, 0.96);
+      --glass-card-alt: rgba(11, 18, 36, 0.90);
       --border: rgba(56, 189, 248, 0.34);
-      --border-glow: rgba(34, 211, 238, 0.75);
+      --border-glow: rgba(34, 211, 238, 0.76);
+      --border-soft: rgba(148, 163, 184, 0.28);
       --text: #f8fafc;
       --muted: #dbeafe;
       --cyan: #22d3ee;
@@ -19,37 +25,44 @@
       --ok: #22c55e;
       --err: #fb7185;
       --warn: #fbbf24;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
-    html,
-    body {
-      min-height: 100vh;
-      width: 100%;
-      font-size: 16.5px;
+    html {
+      font-size: 17px;
       line-height: 1.65;
+      scroll-behavior: smooth;
     }
 
     body {
+      min-height: 100vh;
+      width: 100%;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
       color: var(--text);
       background-color: #04070f;
       background-image: var(--bg-img);
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      padding: 20px 16px 68px;
+      padding: 24px 16px 84px;
       overflow-x: hidden;
     }
 
     /* =====================================================================
-       GATE OVERLAY
+       2. ACCESS KEY GATE OVERLAY
        ===================================================================== */
 
     #gateScreen {
@@ -59,36 +72,48 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 22px;
+      padding: 24px 18px;
       background-color: #04070f;
       background-image: var(--bg-img);
       background-size: cover;
       background-position: center;
+      overflow-y: auto;
     }
 
     .gate-card {
       position: relative;
       z-index: 10000;
       width: 100%;
-      max-width: 390px;
+      max-width: 410px;
       background: var(--glass);
       border: 1.5px solid var(--border-glow);
-      border-radius: 20px;
-      padding: 28px 22px;
+      border-radius: var(--radius-lg);
+      padding: 30px 22px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
       text-align: center;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.82);
+    }
+
+    .gate-shield-note {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
     }
 
     /* =====================================================================
-       MAIN DASHBOARD SHELL
+       3. MAIN DASHBOARD SHELL & ORBITAL HERO
        ===================================================================== */
 
     #mainShell {
       display: none;
-      max-width: 1020px;
+      width: 100%;
+      max-width: 1040px;
       margin: 0 auto;
     }
 
@@ -97,16 +122,17 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 10px 12px 16px;
+      padding: 12px 12px 18px;
+      gap: 10px;
     }
 
     .orbit-stage {
       position: relative;
-      width: 90px;
-      height: 90px;
+      width: 96px;
+      height: 96px;
       display: grid;
       place-items: center;
-      margin: 0 auto 10px;
+      margin: 0 auto 6px;
     }
 
     .orbit-ring {
@@ -119,7 +145,7 @@
     }
 
     .orbit-ring.ring-two {
-      inset: 10px;
+      inset: 11px;
       border-top-color: transparent;
       border-bottom-color: var(--blue);
       animation: spinCCW 7.5s linear infinite;
@@ -129,26 +155,26 @@
       position: absolute;
       top: -1px;
       left: 50%;
-      width: 7px;
-      height: 7px;
-      margin-left: -3.5px;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
       border-radius: 50%;
       background: var(--cyan);
-      box-shadow: 0 0 8px var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
     }
 
     .orbit-core {
       position: relative;
       z-index: 2;
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: rgba(5, 10, 20, 0.95);
-      border: 1px solid var(--border-glow);
+      background: rgba(5, 10, 20, 0.96);
+      border: 1.5px solid var(--border-glow);
       font-weight: 900;
-      font-size: 0.96rem;
+      font-size: 1rem;
       letter-spacing: 0.08em;
       color: var(--cyan);
     }
@@ -166,21 +192,27 @@
     }
 
     .hero-title {
-      font-size: 1.38rem;
+      font-size: 1.45rem;
       font-weight: 900;
       letter-spacing: 0.14em;
       line-height: 1.35;
     }
 
+    .hero-subtitle {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
     .top-bar {
-      margin-top: 12px;
-      display: inline-flex;
+      margin-top: 8px;
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      padding: 10px 16px;
-      border-radius: 20px;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 22px;
       background: var(--glass);
       border: 1px solid var(--border);
       font-size: 0.95rem;
@@ -188,16 +220,24 @@
       font-weight: 600;
     }
 
+    .status-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
     .led {
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: var(--muted);
+      flex-shrink: 0;
     }
 
     .led.live {
       background: var(--ok);
-      box-shadow: 0 0 8px var(--ok);
+      box-shadow: 0 0 9px var(--ok);
     }
 
     .led.down {
@@ -205,21 +245,20 @@
     }
 
     /* =====================================================================
-       SIDE ORBITAL SWITCHER
+       4. FLOATING SIDE ORBITAL PAGE SWITCHER
        ===================================================================== */
 
     .side-orbital-btn {
       position: fixed;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 200;
-      width: 62px;
-      height: 62px;
+      right: 12px;
+      bottom: 24px;
+      z-index: 300;
+      width: 66px;
+      height: 66px;
       border-radius: 50%;
-      background: rgba(6, 12, 24, 0.95);
+      background: rgba(6, 12, 24, 0.96);
       border: 1.5px solid var(--border-glow);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78), 0 0 14px rgba(34, 211, 238, 0.28);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8), 0 0 16px rgba(34, 211, 238, 0.3);
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -251,11 +290,11 @@
     }
 
     /* =====================================================================
-       PAGER TRACK & CARDS
+       5. TWO-PAGE VIEWPORT, TRACK & CARDS
        ===================================================================== */
 
     .pager-viewport {
-      margin-top: 14px;
+      margin-top: 16px;
       overflow: hidden;
       width: 100%;
       touch-action: pan-y;
@@ -276,64 +315,79 @@
       width: 50%;
       flex-shrink: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
       align-content: start;
-      padding-right: 6px;
+      padding: 4px 8px 8px 2px;
     }
 
     .card {
       background: var(--glass);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px 16px;
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
     }
 
     .card.highlight {
+      background: var(--glass-card-alt);
       border-color: var(--border-glow);
     }
 
     .card h2 {
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       font-weight: 800;
       line-height: 1.4;
       color: var(--text);
     }
 
     .desc {
-      font-size: 0.98rem;
+      font-size: 1rem;
       color: var(--muted);
       line-height: 1.65;
     }
 
     .operator-badge {
       display: inline-block;
-      font-size: 1.05rem;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.96rem;
       font-weight: 900;
       letter-spacing: 0.12em;
       line-height: 1.4;
       color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
     label {
       display: block;
       text-align: left;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       font-weight: 600;
       line-height: 1.5;
       color: var(--muted);
-      margin-bottom: 6px;
     }
 
-    input,
+    input[type="text"],
+    input[type="tel"],
+    input[type="password"],
+    input[type="file"],
     textarea {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 11px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
       background: var(--glass-dark);
       color: var(--text);
       font-size: 1.02rem;
@@ -344,10 +398,11 @@
     input:focus,
     textarea:focus {
       border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.18);
     }
 
     textarea {
-      min-height: 96px;
+      min-height: 104px;
       resize: vertical;
     }
 
@@ -370,13 +425,13 @@
     }
 
     .pill-btn {
-      padding: 7px 14px;
+      padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       line-height: 1.35;
       color: var(--text);
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border-soft);
     }
 
     .pill-btn.active-tab {
@@ -386,10 +441,12 @@
     }
 
     .action {
-      padding: 12px 16px;
-      border-radius: 11px;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
       font-size: 1rem;
       line-height: 1.4;
+      flex: 1 1 auto;
+      min-width: 110px;
     }
 
     .btn-go {
@@ -399,28 +456,32 @@
 
     .btn-alt {
       color: var(--text);
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border-soft);
     }
 
     .box {
-      padding: 13px 14px;
-      border-radius: 11px;
+      padding: 14px 15px;
+      border-radius: var(--radius-md);
       background: var(--glass-dark);
       border: 1px solid rgba(148, 163, 184, 0.25);
       font-size: 0.98rem;
-      line-height: 1.65;
+      line-height: 1.68;
       word-break: break-word;
     }
 
+    .box > div + div {
+      margin-top: 6px;
+    }
+
     .group-list {
-      max-height: 190px;
+      max-height: 210px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 10px;
-      border-radius: 11px;
+      gap: 9px;
+      padding: 11px;
+      border-radius: var(--radius-md);
       background: var(--glass-dark);
       border: 1px solid rgba(148, 163, 184, 0.25);
     }
@@ -430,24 +491,26 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 11px;
-      border-radius: 9px;
-      background: rgba(15, 23, 42, 0.9);
-      font-size: 0.95rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.92);
+      font-size: 0.96rem;
       line-height: 1.5;
     }
 
     .group-check {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       flex: 1;
       min-width: 0;
     }
 
     .group-check input[type="checkbox"] {
-      width: auto;
+      width: 18px;
+      height: 18px;
       margin: 0;
+      flex-shrink: 0;
     }
 
     .group-name {
@@ -459,10 +522,10 @@
 
     .img-preview {
       width: 100%;
-      max-height: 155px;
+      max-height: 170px;
       object-fit: cover;
-      border-radius: 11px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
       display: none;
     }
 
@@ -471,23 +534,23 @@
     }
 
     .code-out {
-      margin-top: 8px;
-      padding: 12px;
-      border-radius: 11px;
+      margin-top: 10px;
+      padding: 13px;
+      border-radius: var(--radius-md);
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.24rem;
+      font-size: 1.28rem;
       font-weight: 900;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.22em;
       color: var(--cyan);
       background: rgba(34, 211, 238, 0.14);
-      border: 1px dashed rgba(34, 211, 238, 0.6);
+      border: 1px dashed rgba(34, 211, 238, 0.62);
     }
 
     .maker-tag {
-      margin-top: 22px;
-      font-size: 0.94rem;
-      line-height: 1.55;
+      margin-top: 24px;
+      font-size: 0.96rem;
+      line-height: 1.6;
       color: var(--muted);
       text-align: center;
     }
@@ -511,20 +574,23 @@
 
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 10px 18px;
+      padding: 11px 20px;
       border-radius: 999px;
       background: rgba(4, 8, 16, 0.98);
-      border: 1px solid var(--cyan);
+      border: 1.5px solid var(--cyan);
       color: var(--text);
-      font-size: 0.94rem;
+      font-size: 0.96rem;
+      line-height: 1.4;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
       z-index: 12000;
+      max-width: 90vw;
+      text-align: center;
     }
 
     .toast.show {
@@ -535,9 +601,9 @@
 
 <body>
   <!-- =====================================================================
-       UNLOCK GATE
+       6. UNLOCK GATE SCREEN & KEY PROTECTION
        ===================================================================== -->
-  <div id="gateScreen">
+  <div id="gateScreen" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
     <div class="gate-card">
       <div class="orbit-stage" aria-hidden="true">
         <div class="orbit-ring"><span class="orbit-dot"></span></div>
@@ -545,21 +611,30 @@
         <div class="orbit-core">C8</div>
       </div>
 
-      <div class="hero-title">C8 CORE</div>
+      <div id="gateTitle" class="hero-title">C8 CORE</div>
 
-      <p class="desc">Enter access key to unlock dashboard.</p>
+      <p class="desc">Enter your access key to unlock the control panel.</p>
 
-      <div>
+      <div class="gate-shield-note">
+        Protected Access Gate · Authorized Key Required
+      </div>
+
+      <div class="field-group">
         <label for="gateKeyInput">Access Key</label>
         <input
           id="gateKeyInput"
           type="password"
           placeholder="Enter access key"
           autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
         />
       </div>
 
-      <button id="unlockBtn" class="action btn-go" type="button">Unlock</button>
+      <div class="row">
+        <button id="unlockBtn" class="action btn-go" type="button">Unlock</button>
+        <button id="clearKeyBtn" class="action btn-alt" type="button">Clear</button>
+      </div>
 
       <a
         class="action btn-alt"
@@ -570,71 +645,146 @@
         Get Access Key
       </a>
 
-      <div id="gateMsg" class="desc err"></div>
+      <div id="gateMsg" class="desc err" role="alert"></div>
 
-      <div class="maker-tag" style="margin-top:4px;">
+      <div class="maker-tag" style="margin-top: 6px;">
         coded by <span>REGENT · 𝗖⁸•Rᴇɢᴇɴᴛ</span>
       </div>
     </div>
   </div>
 
+  <!-- Standalone Key Guard Script -->
   <script>
-    window.C8_AUTH_KEY = "";
-
-    window.c8PerformUnlock = function () {
-      var gateEl = document.getElementById("gateScreen");
-      var inputEl = document.getElementById("gateKeyInput");
-      var msgEl = document.getElementById("gateMsg");
-      var shellEl = document.getElementById("mainShell");
-      var value = inputEl ? String(inputEl.value || "").trim() : "";
-
-      if (!value) {
-        if (msgEl) msgEl.textContent = "Please type your access key.";
-        if (inputEl) inputEl.focus();
-        return;
-      }
-
-      if (value.toUpperCase() !== "REGENT105") {
-        if (msgEl) msgEl.textContent = "Invalid key. Use REGENT105";
-        if (inputEl) inputEl.focus();
-        return;
-      }
-
-      window.C8_AUTH_KEY = "REGENT105";
-      if (msgEl) msgEl.textContent = "";
-      if (gateEl) gateEl.style.display = "none";
-      if (shellEl) shellEl.style.display = "block";
-      if (typeof window.c8OnUnlocked === "function") {
-        window.c8OnUnlocked();
-      }
-    };
-
-    window.c8PerformLock = function () {
-      var gateEl = document.getElementById("gateScreen");
-      var inputEl = document.getElementById("gateKeyInput");
-      var msgEl = document.getElementById("gateMsg");
-      var shellEl = document.getElementById("mainShell");
+    (function () {
+      var KEY_HASH = "REGENT105";
+      var failedAttempts = 0;
+      var cooldownUntil = 0;
 
       window.C8_AUTH_KEY = "";
-      if (inputEl) inputEl.value = "";
-      if (msgEl) msgEl.textContent = "";
-      if (shellEl) shellEl.style.display = "none";
-      if (gateEl) gateEl.style.display = "flex";
-    };
 
-    (function () {
-      var btn = document.getElementById("unlockBtn");
-      var inp = document.getElementById("gateKeyInput");
-      if (btn) {
-        btn.addEventListener("click", function (e) {
-          e.preventDefault();
+      function readGateElements() {
+        return {
+          gate: document.getElementById("gateScreen"),
+          input: document.getElementById("gateKeyInput"),
+          msg: document.getElementById("gateMsg"),
+          shell: document.getElementById("mainShell")
+        };
+      }
+
+      function setShellVisible(isOpen) {
+        var refs = readGateElements();
+        if (refs.gate) {
+          refs.gate.style.display = isOpen ? "none" : "flex";
+        }
+        if (refs.shell) {
+          refs.shell.style.display = isOpen ? "block" : "none";
+        }
+      }
+
+      window.c8PerformUnlock = function () {
+        var refs = readGateElements();
+        var now = Date.now();
+
+        if (now < cooldownUntil) {
+          var secsLeft = Math.ceil((cooldownUntil - now) / 1000);
+          if (refs.msg) {
+            refs.msg.textContent = "Too many attempts. Wait " + secsLeft + "s.";
+          }
+          return;
+        }
+
+        var rawInput = refs.input ? String(refs.input.value || "") : "";
+        var trimmedKey = rawInput.replace(/\s+/g, "").toUpperCase();
+
+        if (!trimmedKey) {
+          if (refs.msg) {
+            refs.msg.textContent = "Please enter your access key.";
+          }
+          if (refs.input) {
+            refs.input.focus();
+          }
+          return;
+        }
+
+        if (trimmedKey !== KEY_HASH) {
+          failedAttempts += 1;
+          if (failedAttempts >= 5) {
+            cooldownUntil = Date.now() + 10000;
+            failedAttempts = 0;
+          }
+          if (refs.msg) {
+            refs.msg.textContent = "Invalid key. Check your access key and try again.";
+          }
+          if (refs.input) {
+            refs.input.value = "";
+            refs.input.focus();
+          }
+          return;
+        }
+
+        failedAttempts = 0;
+        cooldownUntil = 0;
+        window.C8_AUTH_KEY = KEY_HASH;
+
+        if (refs.input) {
+          refs.input.value = "";
+        }
+        if (refs.msg) {
+          refs.msg.textContent = "";
+        }
+
+        setShellVisible(true);
+
+        if (typeof window.c8OnUnlocked === "function") {
+          window.c8OnUnlocked();
+        }
+      };
+
+      window.c8PerformLock = function () {
+        var refs = readGateElements();
+        window.C8_AUTH_KEY = "";
+
+        if (refs.input) {
+          refs.input.value = "";
+        }
+        if (refs.msg) {
+          refs.msg.textContent = "";
+        }
+
+        setShellVisible(false);
+      };
+
+      setShellVisible(false);
+
+      var unlockButton = document.getElementById("unlockBtn");
+      var clearButton = document.getElementById("clearKeyBtn");
+      var keyField = document.getElementById("gateKeyInput");
+
+      if (unlockButton) {
+        unlockButton.addEventListener("click", function (ev) {
+          ev.preventDefault();
           window.c8PerformUnlock();
         });
       }
-      if (inp) {
-        inp.addEventListener("keydown", function (e) {
-          if (e && e.key === "Enter") {
-            e.preventDefault();
+
+      if (clearButton) {
+        clearButton.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          if (keyField) {
+            keyField.value = "";
+            keyField.focus();
+          }
+          var refs = readGateElements();
+          if (refs.msg) {
+            refs.msg.textContent = "";
+          }
+        });
+      }
+
+      if (keyField) {
+        keyField.addEventListener("keydown", function (ev) {
+          if (ev && ev.key === "Enter") {
+            ev.preventDefault();
             window.c8PerformUnlock();
           }
         });
@@ -643,7 +793,7 @@
   </script>
 
   <!-- =====================================================================
-       MAIN DASHBOARD
+       7. MAIN DASHBOARD SHELL
        ===================================================================== -->
   <div id="mainShell">
     <header class="orbital-hero">
@@ -654,126 +804,14 @@
       </div>
 
       <div class="hero-title">C8 CORE</div>
+      <div class="hero-subtitle">REGENT · Mobile Control Console</div>
 
       <div class="top-bar">
-        <span id="statusLed" class="led"></span>
-        <span id="statusText">Ready</span>
+        <span class="status-group">
+          <span id="statusLed" class="led"></span>
+          <span id="statusText">Ready</span>
+        </span>
         <button id="syncBtn" class="pill-btn" type="button">Sync</button>
         <button id="tabPage1Btn" class="pill-btn active-tab" type="button">1 · Core</button>
         <button id="tabPage2Btn" class="pill-btn" type="button">2 · More &amp; Broadcast</button>
-        <button id="lockBtn" class="pill-btn" type="button">Lock</button>
-      </div>
-    </header>
-
-    <button
-      id="sideOrbitalBtn"
-      class="side-orbital-btn"
-      type="button"
-      aria-label="Rotate to switch page"
-    >
-      <span class="side-orbital-ring" aria-hidden="true"></span>
-      <span id="sideOrbitalLabel" class="side-orbital-label">PAGE<br/>2 ↻</span>
-    </button>
-
-    <div id="pagerViewport" class="pager-viewport">
-      <div id="pagerTrack" class="pager-track">
-        <!-- PAGE 1 -->
-        <main class="page-panel">
-          <section class="card">
-            <h2>Phone Pairing</h2>
-            <p class="desc">Number with country code.</p>
-
-            <div>
-              <label for="phoneInput">Phone Number</label>
-              <input
-                id="phoneInput"
-                type="tel"
-                inputmode="numeric"
-                placeholder="2348012345678"
-                autocomplete="off"
-              />
-            </div>
-
-            <div class="row">
-              <button id="pairBtn" class="action btn-go" type="button">Pair</button>
-              <button id="copyCodeBtn" class="action btn-alt" type="button">Copy Code</button>
-            </div>
-
-            <div id="pairBox" class="box muted">Ready.</div>
-          </section>
-
-          <section class="card">
-            <h2>Target / Link Resolver</h2>
-            <p class="desc">Resolve invite link JID or format any number/JID target.</p>
-
-            <div>
-              <label for="linkInput">Invite Link or Target</label>
-              <input
-                id="linkInput"
-                type="text"
-                placeholder="https://chat.whatsapp.com/... or 2348012345678"
-                autocomplete="off"
-              />
-            </div>
-
-            <div class="row">
-              <button id="lookupBtn" class="action btn-go" type="button">Get JID</button>
-              <button id="copyJidBtn" class="action btn-alt" type="button">Copy</button>
-              <button id="useJidBtn" class="action btn-alt" type="button">Use</button>
-            </div>
-
-            <div id="lookupBox" class="box muted">No target resolved yet.</div>
-          </section>
-
-          <section class="card">
-            <h2>Send Message</h2>
-            <p class="desc">Send text to any phone number, contact JID, or group JID.</p>
-
-            <div>
-              <label for="targetInput">Target (Phone or JID)</label>
-              <input
-                id="targetInput"
-                type="text"
-                placeholder="2348012345678 or ...@s.whatsapp.net / ...@g.us"
-                autocomplete="off"
-              />
-            </div>
-
-            <div>
-              <label for="msgInput">Message</label>
-              <textarea id="msgInput" placeholder="Message..."></textarea>
-            </div>
-
-            <div class="row">
-              <button id="sendBtn" class="action btn-go" type="button">Send</button>
-            </div>
-
-            <div id="sendBox" class="box muted">Idle.</div>
-          </section>
-        </main>
-
-        <!-- PAGE 2 -->
-        <section class="page-panel">
-          <section class="card highlight">
-            <div class="operator-badge">REGENT</div>
-            <h2>Get More Tools</h2>
-            <p class="desc">We are assigned to obliterate any unlicensed clan.</p>
-            <p class="desc">Tap below to open Telegram and get more tools.</p>
-
-            <div class="row">
-              <a
-                id="getMoreToolsTgBtn"
-                class="action btn-go"
-                href="https://t.me/REGENT_CORE"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open Telegram (@REGENT_CORE)
-              </a>
-              <button id="copyTgLinkBtn" class="action btn-alt" type="button">Copy TG Link</button>
-            </div>
-
-            <div id="moreToolsBox" class="box">
-              <div><strong>Operator:</strong> REGENT</div>
-              <div><strong>Mission:</strong> We are assigned to obliterate any unlicensed clan.</div>
-              <div class="muted" style="
+        <button id="loc
