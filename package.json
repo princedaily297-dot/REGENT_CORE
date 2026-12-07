@@ -1,7 +1,7 @@
 {
   "name": "c8-core",
   "version": "1.0.0",
-  "description": "C8 CORE WhatsApp pairing, group link JID resolver, and message dashboard",
+  "description": "C8 CORE WhatsApp pairing, group link JID resolver, ban checker, broadcast, and media dashboard",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
