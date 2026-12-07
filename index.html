@@ -219,7 +219,8 @@
     }
 
     input,
-    textarea {
+    textarea,
+    select {
       width: 100%;
       padding: 8px 10px;
       border-radius: 8px;
@@ -231,7 +232,8 @@
     }
 
     input:focus,
-    textarea:focus {
+    textarea:focus,
+    select:focus {
       border-color: var(--cyan);
     }
 
@@ -298,6 +300,21 @@
       font-size: 0.75rem;
       line-height: 1.4;
       word-break: break-word;
+    }
+
+    pre.snippet-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--glass-dark);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 150px;
+      overflow-y: auto;
     }
 
     .code-out {
@@ -523,6 +540,28 @@
 
         <div id="sendBox" class="box muted">Idle.</div>
       </section>
+
+      <section class="card">
+        <h2>Command Vault</h2>
+        <p class="desc">Loaded from rool.cms.js.</p>
+
+        <div>
+          <label for="catSelect">Category</label>
+          <select id="catSelect"></select>
+        </div>
+
+        <div>
+          <label for="itemSelect">Command / Tool</label>
+          <select id="itemSelect"></select>
+        </div>
+
+        <div id="vaultNote" class="desc"></div>
+        <pre id="vaultCode" class="snippet-box"></pre>
+
+        <div class="row">
+          <button id="copyVaultBtn" class="action btn-go" type="button">Copy Command</button>
+        </div>
+      </section>
     </main>
 
     <div class="maker-tag" style="margin-top:12px;">coded by <span>𝗖⁸•Rᴇɢᴇɴᴛ</span></div>
@@ -575,6 +614,11 @@
       const lookupBox = document.getElementById("lookupBox");
       const sendBox = document.getElementById("sendBox");
       const toast = document.getElementById("toast");
+
+      const catSelect = document.getElementById("catSelect");
+      const itemSelect = document.getElementById("itemSelect");
+      const vaultNote = document.getElementById("vaultNote");
+      const vaultCode = document.getElementById("vaultCode");
 
       function notify(msg) {
         toast.textContent = msg;
@@ -739,4 +783,143 @@
       });
 
       document.getElementById("lookupBtn").addEventListener("click", async () => {
-        const link = document.getElementById("linkInput").value.tr
+        const link = document.getElementById("linkInput").value.trim();
+        if (!link) {
+          lookupBox.innerHTML = '<span class="err">Paste a group link first.</span>';
+          return;
+        }
+
+        lookupBox.innerHTML = '<span class="muted">Looking up...</span>';
+        resolvedGroup = null;
+
+        try {
+          const res = await fetchWithTimeout("/api/lookup-group", {
+            method: "POST",
+            headers: headers(),
+            body: JSON.stringify({ link })
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success || !data.jid) {
+            lookupBox.innerHTML = `<span class="err">${esc(data.message || "Lookup failed.")}</span>`;
+            return;
+          }
+
+          resolvedGroup = { name: data.name || "Unknown Group", jid: data.jid };
+          lookupBox.innerHTML = `
+            <div class="ok">Found</div>
+            <div><strong>Name:</strong> ${esc(resolvedGroup.name)}</div>
+            <div><strong>JID:</strong> ${esc(resolvedGroup.jid)}</div>
+          `;
+        } catch {
+          lookupBox.innerHTML = '<span class="err">Lookup failed.</span>';
+        }
+      });
+
+      document.getElementById("copyJidBtn").addEventListener("click", async () => {
+        if (!resolvedGroup?.jid) return notify("No JID yet");
+        try {
+          await navigator.clipboard.writeText(resolvedGroup.jid);
+          notify("JID copied");
+        } catch {
+          notify("Copy failed");
+        }
+      });
+
+      document.getElementById("useJidBtn").addEventListener("click", () => {
+        if (!resolvedGroup?.jid) return notify("No JID yet");
+        document.getElementById("targetInput").value = resolvedGroup.jid;
+        notify("Target filled");
+      });
+
+      document.getElementById("sendBtn").addEventListener("click", async () => {
+        const target = document.getElementById("targetInput").value.trim();
+        const message = document.getElementById("msgInput").value.trim();
+
+        if (!target || !message) {
+          sendBox.innerHTML = '<span class="err">Target and message required.</span>';
+          return;
+        }
+
+        sendBox.innerHTML = '<span class="muted">Sending...</span>';
+
+        try {
+          const res = await fetchWithTimeout("/api/send", {
+            method: "POST",
+            headers: headers(),
+            body: JSON.stringify({ target, message })
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            sendBox.innerHTML = `<span class="err">${esc(data.message || "Send failed.")}</span>`;
+            return;
+          }
+
+          sendBox.innerHTML = '<span class="ok">Sent.</span>';
+          document.getElementById("msgInput").value = "";
+        } catch {
+          sendBox.innerHTML = '<span class="err">Send failed.</span>';
+        }
+      });
+
+      function initVault() {
+        const categories = (typeof window.C8_TOOLS_CATEGORIES !== "undefined" && Array.isArray(window.C8_TOOLS_CATEGORIES))
+          ? window.C8_TOOLS_CATEGORIES
+          : [];
+
+        if (!categories.length) {
+          catSelect.innerHTML = '<option value="">No categories loaded</option>';
+          itemSelect.innerHTML = '<option value="">Add rool.cms.js</option>';
+          vaultNote.textContent = "Waiting for rool.cms.js";
+          vaultCode.textContent = "";
+          return;
+        }
+
+        catSelect.innerHTML = categories
+          .map((cat, idx) => `<option value="${idx}">${esc(cat.title)}</option>`)
+          .join("");
+
+        function populateItems() {
+          const cat = categories[Number(catSelect.value)] || categories[0];
+          const items = Array.isArray(cat.items) ? cat.items : [];
+          itemSelect.innerHTML = items
+            .map((item, idx) => `<option value="${idx}">${esc(item.title)}</option>`)
+            .join("");
+          populateSnippet();
+        }
+
+        function populateSnippet() {
+          const cat = categories[Number(catSelect.value)] || categories[0];
+          const items = Array.isArray(cat.items) ? cat.items : [];
+          const item = items[Number(itemSelect.value)] || items[0];
+          vaultNote.textContent = item?.note || "";
+          vaultCode.textContent = item?.code || "";
+        }
+
+        catSelect.addEventListener("change", populateItems);
+        itemSelect.addEventListener("change", populateSnippet);
+
+        document.getElementById("copyVaultBtn").addEventListener("click", async () => {
+          const text = vaultCode.textContent || "";
+          if (!text) return notify("Nothing to copy");
+          try {
+            await navigator.clipboard.writeText(text);
+            notify("Command copied");
+          } catch {
+            notify("Copy failed");
+          }
+        });
+
+        populateItems();
+      }
+
+      const vaultScript = document.createElement("script");
+      vaultScript.src = "/rool.cms.js";
+      vaultScript.onload = initVault;
+      vaultScript.onerror = initVault;
+      document.body.appendChild(vaultScript);
+    })();
+  </script>
+</body>
+</html>
