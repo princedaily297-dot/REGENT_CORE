@@ -40,7 +40,6 @@
       overflow-x: hidden;
     }
 
-    /* Access Key Gate */
     .gate-screen {
       position: fixed;
       inset: 0;
@@ -55,7 +54,7 @@
     }
 
     .gate-screen.hidden {
-      display: none;
+      display: none !important;
     }
 
     .gate-card {
@@ -79,10 +78,9 @@
     }
 
     .shell.locked {
-      display: none;
+      display: none !important;
     }
 
-    /* Top Hero */
     .orbital-hero {
       display: flex;
       flex-direction: column;
@@ -184,7 +182,6 @@
     .led.live { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
     .led.down { background: var(--err); }
 
-    /* Floating Side Orbital Switcher */
     .side-orbital-btn {
       position: fixed;
       right: 10px;
@@ -227,7 +224,6 @@
       line-height: 1.1;
     }
 
-    /* Two-Page Orbital Viewport */
     .pager-viewport {
       margin-top: 10px;
       overflow: hidden;
@@ -519,7 +515,7 @@
 
       <div>
         <label for="gateKeyInput">Access Key</label>
-        <input id="gateKeyInput" type="password" placeholder="Enter access key" autocomplete="off" />
+        <input id="gateKeyInput" type="text" placeholder="Enter access key" autocomplete="off" />
       </div>
 
       <button id="unlockBtn" class="action btn-go" type="button">Unlock</button>
@@ -708,20 +704,31 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    (function () {
-      const ACCESS_KEY = "REGENT105";
-      let adminKey = "";
-      let activeCode = "";
-      let resolvedGroup = null;
-      let loadedGroups = [];
-      let selectedImageBase64 = "";
-      let selectedBanReason = "unknown";
-      let currentPage = 0;
+    const ACCESS_KEY = "REGENT105";
+    let adminKey = "";
+    let activeCode = "";
+    let resolvedGroup = null;
+    let loadedGroups = [];
+    let selectedImageBase64 = "";
+    let selectedBanReason = "unknown";
+    let currentPage = 0;
 
-      const gateScreen = document.getElementById("gateScreen");
-      const gateKeyInput = document.getElementById("gateKeyInput");
-      const gateMsg = document.getElementById("gateMsg");
-      const unlockBtn = document.getElementById("unlockBtn");
-      const mainShell = document.getElementById("mainShell");
+    function notify(msg) {
+      const toast = document.getElementById("toast");
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
 
-      const pagerTrack = document.getElement
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function headers() {
+  
