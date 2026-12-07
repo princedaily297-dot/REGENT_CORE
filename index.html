@@ -8,10 +8,10 @@
   <style>
     :root {
       --bg-img: url("https://i.ibb.co/nMjxdHqM/IMG-20261205-123403-200.jpg");
-      --glass: rgba(8, 13, 26, 0.84);
+      --glass: rgba(8, 13, 26, 0.85);
       --glass-dark: rgba(4, 8, 16, 0.94);
-      --border: rgba(56, 189, 248, 0.3);
-      --border-glow: rgba(34, 211, 238, 0.7);
+      --border: rgba(56, 189, 248, 0.30);
+      --border-glow: rgba(34, 211, 238, 0.72);
       --text: #f8fafc;
       --muted: #cbd5e1;
       --cyan: #22d3ee;
@@ -28,8 +28,13 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html,
     body {
       min-height: 100vh;
+      width: 100%;
+    }
+
+    body {
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background-color: #04070f;
@@ -37,20 +42,24 @@
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      padding: 18px 14px 48px;
+      padding: 18px 14px 52px;
       overflow-x: hidden;
     }
 
-    /* =====================================================================
-       GATE OVERLAY
-       ===================================================================== */
+    /* =======================================================================
+       1. GATE OVERLAY STYLES
+       ======================================================================= */
 
     #gateScreen {
       position: fixed;
-      inset: 0;
-      z-index: 999;
-      display: grid;
-      place-items: center;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       padding: 20px;
       background-color: #04070f;
       background-image: var(--bg-img);
@@ -60,23 +69,23 @@
 
     .gate-card {
       position: relative;
-      z-index: 1000;
+      z-index: 10000;
       width: 100%;
       max-width: 360px;
       background: var(--glass);
-      border: 1px solid var(--border-glow);
+      border: 1.5px solid var(--border-glow);
       border-radius: 18px;
-      padding: 24px 20px;
+      padding: 26px 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 15px;
       text-align: center;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75);
     }
 
-    /* =====================================================================
-       MAIN SHELL
-       ===================================================================== */
+    /* =======================================================================
+       2. MAIN SHELL & HERO STYLES
+       ======================================================================= */
 
     #mainShell {
       display: none;
@@ -140,7 +149,7 @@
       background: rgba(5, 10, 20, 0.94);
       border: 1px solid var(--border-glow);
       font-weight: 900;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       letter-spacing: 0.06em;
       color: var(--cyan);
     }
@@ -158,7 +167,7 @@
     }
 
     .hero-title {
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       font-weight: 900;
       letter-spacing: 0.14em;
     }
@@ -194,18 +203,22 @@
       background: var(--err);
     }
 
+    /* =======================================================================
+       3. SIDE ORBITAL PAGE SWITCHER
+       ======================================================================= */
+
     .side-orbital-btn {
       position: fixed;
       right: 10px;
       top: 50%;
       transform: translateY(-50%);
-      z-index: 150;
+      z-index: 200;
       width: 56px;
       height: 56px;
       border-radius: 50%;
       background: rgba(6, 12, 24, 0.94);
       border: 1.5px solid var(--border-glow);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 14px rgba(34, 211, 238, 0.25);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75), 0 0 14px rgba(34, 211, 238, 0.28);
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -235,6 +248,10 @@
       text-align: center;
       line-height: 1.1;
     }
+
+    /* =======================================================================
+       4. TWO-PAGE SWIPE TRACK & CARDS
+       ======================================================================= */
 
     .pager-viewport {
       margin-top: 12px;
@@ -304,7 +321,7 @@
       width: 100%;
       padding: 11px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      border: 1px solid rgba(148, 163, 184, 0.32);
       background: var(--glass-dark);
       color: var(--text);
       font-size: 0.9rem;
@@ -376,9 +393,9 @@
     }
 
     .action {
-      padding: 10px 14px;
+      padding: 11px 14px;
       border-radius: 10px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
     }
 
     .btn-go {
@@ -515,7 +532,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 2500;
+      z-index: 12000;
     }
 
     .toast.show {
@@ -525,10 +542,10 @@
 </head>
 
 <body>
-  <!-- =====================================================================
-       UNLOCK GATE
-       ===================================================================== -->
-  <div id="gateScreen" role="dialog" aria-modal="true" aria-label="Access Key Unlock">
+  <!-- =======================================================================
+       1. STANDALONE UNLOCK GATE
+       ======================================================================= -->
+  <div id="gateScreen">
     <div class="gate-card">
       <div class="orbit-stage" aria-hidden="true">
         <div class="orbit-ring"><span class="orbit-dot"></span></div>
@@ -575,9 +592,92 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       MAIN DASHBOARD
-       ===================================================================== -->
+  <!-- Independent Gate Script (Runs immediately even before rest of page) -->
+  <script>
+    window.C8_AUTH_KEY = "";
+
+    window.c8PerformUnlock = function () {
+      var gateEl = document.getElementById("gateScreen");
+      var inputEl = document.getElementById("gateKeyInput");
+      var msgEl = document.getElementById("gateMsg");
+      var shellEl = document.getElementById("mainShell");
+
+      var value = inputEl ? String(inputEl.value || "").trim() : "";
+
+      if (!value) {
+        if (msgEl) msgEl.textContent = "Please type your access key.";
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      if (value.toUpperCase() !== "REGENT105") {
+        if (msgEl) msgEl.textContent = "Invalid key. Use REGENT105";
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      window.C8_AUTH_KEY = "REGENT105";
+
+      if (msgEl) msgEl.textContent = "";
+
+      if (gateEl) {
+        gateEl.style.display = "none";
+      }
+
+      if (shellEl) {
+        shellEl.style.display = "block";
+      }
+
+      if (typeof window.c8OnUnlocked === "function") {
+        window.c8OnUnlocked();
+      }
+    };
+
+    window.c8PerformLock = function () {
+      var gateEl = document.getElementById("gateScreen");
+      var inputEl = document.getElementById("gateKeyInput");
+      var msgEl = document.getElementById("gateMsg");
+      var shellEl = document.getElementById("mainShell");
+
+      window.C8_AUTH_KEY = "";
+
+      if (inputEl) inputEl.value = "";
+      if (msgEl) msgEl.textContent = "";
+
+      if (shellEl) {
+        shellEl.style.display = "none";
+      }
+
+      if (gateEl) {
+        gateEl.style.display = "flex";
+      }
+    };
+
+    (function attachGateListeners() {
+      var btn = document.getElementById("unlockBtn");
+      var inp = document.getElementById("gateKeyInput");
+
+      if (btn) {
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          window.c8PerformUnlock();
+        });
+      }
+
+      if (inp) {
+        inp.addEventListener("keydown", function (e) {
+          if (e && e.key === "Enter") {
+            e.preventDefault();
+            window.c8PerformUnlock();
+          }
+        });
+      }
+    })();
+  </script>
+
+  <!-- =======================================================================
+       2. MAIN DASHBOARD SHELL
+       ======================================================================= -->
   <div id="mainShell">
     <header class="orbital-hero">
       <div class="orbit-stage" aria-hidden="true">
@@ -598,6 +698,7 @@
       </div>
     </header>
 
+    <!-- Floating Side Orbital Switcher -->
     <button
       id="sideOrbitalBtn"
       class="side-orbital-btn"
@@ -610,7 +711,9 @@
 
     <div id="pagerViewport" class="pager-viewport">
       <div id="pagerTrack" class="pager-track">
-        <!-- PAGE 1 -->
+        <!-- ===================================================================
+             PAGE 1: PAIRING, TARGET RESOLVER & SEND MESSAGE
+             =================================================================== -->
         <main class="page-panel">
           <section class="card">
             <h2>Phone Pairing</h2>
@@ -685,85 +788,10 @@
           </section>
         </main>
 
-        <!-- PAGE 2 -->
+        <!-- ===================================================================
+             PAGE 2: BAN CHECKER, BROADCAST & SEND PICTURE
+             =================================================================== -->
         <section class="page-panel">
           <section class="card highlight">
             <h2>WhatsApp Ban Checker</h2>
-            <p class="desc">Check number ban status, type (Temporary / Permanent), and violation.</p>
-
-            <div>
-              <label for="banPhoneInput">Phone Number (+Country Code)</label>
-              <input
-                id="banPhoneInput"
-                type="tel"
-                inputmode="numeric"
-                placeholder="2348012345678"
-                autocomplete="off"
-              />
-            </div>
-
-            <div>
-              <label>Violation / Reason</label>
-              <div id="banReasonChips" class="reason-pills">
-                <button type="button" class="reason-chip selected" data-reason="unknown">Auto Check</button>
-                <button type="button" class="reason-chip" data-reason="spam_bulk">Spam / Bulk</button>
-                <button type="button" class="reason-chip" data-reason="reports_blocks">Reports / Blocks</button>
-                <button type="button" class="reason-chip" data-reason="unofficial_client">Mod / Bot</button>
-                <button type="button" class="reason-chip" data-reason="tos_abuse">ToS Violation</button>
-              </div>
-            </div>
-
-            <div class="row">
-              <button id="banCheckBtn" class="action btn-go" type="button">Check Ban Status</button>
-              <button id="clearBanBtn" class="action btn-alt" type="button">Clear</button>
-            </div>
-
-            <div id="banResultBox" class="box muted">Enter a number and tap Check Ban Status.</div>
-          </section>
-
-          <section class="card">
-            <h2>Spam / Multi-Target Broadcast</h2>
-            <p class="desc">Load chats/groups, select targets, and broadcast messages.</p>
-
-            <div class="row">
-              <button id="loadGroupsBtn" class="action btn-go" type="button">Load Targets</button>
-              <button id="selectAllGroupsBtn" class="action btn-alt" type="button">Select All</button>
-            </div>
-
-            <div id="groupsList" class="group-list muted">Tap Load Targets to fetch available targets.</div>
-
-            <div>
-              <label for="broadcastMsg">Broadcast Message</label>
-              <textarea id="broadcastMsg" placeholder="Message for selected targets..."></textarea>
-            </div>
-
-            <div class="row">
-              <button id="broadcastBtn" class="action btn-go" type="button">Send Broadcast</button>
-            </div>
-
-            <div id="broadcastBox" class="box muted">Idle.</div>
-          </section>
-
-          <section class="card">
-            <h2>Send Picture</h2>
-            <p class="desc">Pick a picture and send it to any phone number or JID target.</p>
-
-            <div>
-              <label for="picTargetInput">Target (Phone or JID)</label>
-              <input
-                id="picTargetInput"
-                type="text"
-                placeholder="2348012345678 or ...@s.whatsapp.net / ...@g.us"
-                autocomplete="off"
-              />
-            </div>
-
-            <div>
-              <label for="picFileInput">Choose Picture</label>
-              <input id="picFileInput" type="file" accept="image/*" />
-            </div>
-
-            <img id="picPreview" class="img-preview" alt="Preview" />
-
-            <div>
-              <label for="picCap
+            <p class="desc">Check number ban status, type (Temporary / Permanen
