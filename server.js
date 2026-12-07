@@ -174,6 +174,15 @@ app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
 });
 
+app.get("/rool.cms.js", (req, res) => {
+    const cmsPath = path.join(__dirname, "rool.cms.js");
+    if (!fs.existsSync(cmsPath)) {
+        return res.status(404).type("application/javascript").send("window.C8_TOOLS_CATEGORIES = window.C8_TOOLS_CATEGORIES || [];");
+    }
+    res.type("application/javascript");
+    res.sendFile(cmsPath);
+});
+
 app.get("/api/status", authenticate, (req, res) => {
     res.json({
         success: true,
@@ -337,3 +346,4 @@ app.listen(PORT, () => {
     console.log(`C8 CORE server listening on port ${PORT}`);
     initSocket(false);
 });
+                    
