@@ -515,10 +515,16 @@
 
       <div>
         <label for="gateKeyInput">Access Key</label>
-        <input id="gateKeyInput" type="text" placeholder="Enter access key" autocomplete="off" />
+        <input
+          id="gateKeyInput"
+          type="text"
+          placeholder="Enter access key"
+          autocomplete="off"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();window.c8Unlock();}"
+        />
       </div>
 
-      <button id="unlockBtn" class="action btn-go" type="button">Unlock</button>
+      <button id="unlockBtn" class="action btn-go" type="button" onclick="window.c8Unlock()">Unlock</button>
       <a class="action btn-alt" href="https://t.me/REGENT_CORE" target="_blank" rel="noopener noreferrer">
         Get Access Key
       </a>
@@ -704,31 +710,24 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const ACCESS_KEY = "REGENT105";
-    let adminKey = "";
-    let activeCode = "";
-    let resolvedGroup = null;
-    let loadedGroups = [];
-    let selectedImageBase64 = "";
-    let selectedBanReason = "unknown";
-    let currentPage = 0;
+    (function () {
+      const ACCESS_KEY = "REGENT105";
+      let adminKey = "";
+      let activeCode = "";
+      let resolvedGroup = null;
+      let loadedGroups = [];
+      let selectedImageBase64 = "";
+      let selectedBanReason = "unknown";
+      let currentPage = 0;
 
-    function notify(msg) {
-      const toast = document.getElementById("toast");
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.add("show");
-      clearTimeout(notify._t);
-      notify._t = setTimeout(() => toast.classList.remove("show"), 1800);
-    }
+      function $(id) {
+        return document.getElementById(id);
+      }
 
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function headers() {
-  
+      function notify(msg) {
+        try {
+          const toast = $("toast");
+          if (!toast) return;
+          toast.textContent = String(msg || "");
+          toast.classList.add("show");
+          clearTimeout(no
