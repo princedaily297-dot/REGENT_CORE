@@ -8,12 +8,12 @@
   <style>
     :root {
       --bg-img: url("https://i.ibb.co/nMjxdHqM/IMG-20261205-123403-200.jpg");
-      --glass: rgba(8, 13, 26, 0.85);
-      --glass-dark: rgba(4, 8, 16, 0.94);
-      --border: rgba(56, 189, 248, 0.30);
-      --border-glow: rgba(34, 211, 238, 0.72);
+      --glass: rgba(8, 13, 26, 0.88);
+      --glass-dark: rgba(4, 8, 16, 0.96);
+      --border: rgba(56, 189, 248, 0.34);
+      --border-glow: rgba(34, 211, 238, 0.75);
       --text: #f8fafc;
-      --muted: #cbd5e1;
+      --muted: #dbeafe;
       --cyan: #22d3ee;
       --blue: #3b82f6;
       --ok: #22c55e;
@@ -32,6 +32,8 @@
     body {
       min-height: 100vh;
       width: 100%;
+      font-size: 16px;
+      line-height: 1.6;
     }
 
     body {
@@ -42,25 +44,22 @@
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      padding: 18px 14px 52px;
+      padding: 20px 16px 64px;
       overflow-x: hidden;
     }
 
-    /* =======================================================================
-       1. GATE OVERLAY STYLES
-       ======================================================================= */
+    /* =====================================================================
+       GATE OVERLAY
+       ===================================================================== */
 
     #gateScreen {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       z-index: 9999;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 22px;
       background-color: #04070f;
       background-image: var(--bg-img);
       background-size: cover;
@@ -71,25 +70,25 @@
       position: relative;
       z-index: 10000;
       width: 100%;
-      max-width: 360px;
+      max-width: 390px;
       background: var(--glass);
       border: 1.5px solid var(--border-glow);
-      border-radius: 18px;
-      padding: 26px 20px;
+      border-radius: 20px;
+      padding: 28px 22px;
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 16px;
       text-align: center;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.78);
     }
 
-    /* =======================================================================
-       2. MAIN SHELL & HERO STYLES
-       ======================================================================= */
+    /* =====================================================================
+       MAIN DASHBOARD SHELL
+       ===================================================================== */
 
     #mainShell {
       display: none;
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
     }
 
@@ -98,16 +97,16 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 8px 10px 14px;
+      padding: 10px 12px 16px;
     }
 
     .orbit-stage {
       position: relative;
-      width: 84px;
-      height: 84px;
+      width: 90px;
+      height: 90px;
       display: grid;
       place-items: center;
-      margin: 0 auto 8px;
+      margin: 0 auto 10px;
     }
 
     .orbit-ring {
@@ -130,9 +129,9 @@
       position: absolute;
       top: -1px;
       left: 50%;
-      width: 6px;
-      height: 6px;
-      margin-left: -3px;
+      width: 7px;
+      height: 7px;
+      margin-left: -3.5px;
       border-radius: 50%;
       background: var(--cyan);
       box-shadow: 0 0 8px var(--cyan);
@@ -141,16 +140,16 @@
     .orbit-core {
       position: relative;
       z-index: 2;
-      width: 52px;
-      height: 52px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: rgba(5, 10, 20, 0.94);
+      background: rgba(5, 10, 20, 0.95);
       border: 1px solid var(--border-glow);
       font-weight: 900;
-      font-size: 0.86rem;
-      letter-spacing: 0.06em;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
       color: var(--cyan);
     }
 
@@ -167,29 +166,31 @@
     }
 
     .hero-title {
-      font-size: 1.18rem;
+      font-size: 1.35rem;
       font-weight: 900;
       letter-spacing: 0.14em;
+      line-height: 1.3;
     }
 
     .top-bar {
-      margin-top: 10px;
+      margin-top: 12px;
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 999px;
+      gap: 9px;
+      padding: 10px 16px;
+      border-radius: 20px;
       background: var(--glass);
       border: 1px solid var(--border);
-      font-size: 0.78rem;
+      font-size: 0.92rem;
+      line-height: 1.45;
       font-weight: 600;
     }
 
     .led {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--muted);
     }
@@ -203,9 +204,9 @@
       background: var(--err);
     }
 
-    /* =======================================================================
-       3. SIDE ORBITAL PAGE SWITCHER
-       ======================================================================= */
+    /* =====================================================================
+       SIDE ORBITAL SWITCHER
+       ===================================================================== */
 
     .side-orbital-btn {
       position: fixed;
@@ -213,12 +214,12 @@
       top: 50%;
       transform: translateY(-50%);
       z-index: 200;
-      width: 56px;
-      height: 56px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
-      background: rgba(6, 12, 24, 0.94);
+      background: rgba(6, 12, 24, 0.95);
       border: 1.5px solid var(--border-glow);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75), 0 0 14px rgba(34, 211, 238, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78), 0 0 14px rgba(34, 211, 238, 0.28);
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -241,20 +242,20 @@
     .side-orbital-label {
       position: relative;
       z-index: 2;
-      font-size: 0.64rem;
+      font-size: 0.72rem;
       font-weight: 900;
       letter-spacing: 0.04em;
       color: var(--cyan);
       text-align: center;
-      line-height: 1.1;
+      line-height: 1.2;
     }
 
-    /* =======================================================================
-       4. TWO-PAGE SWIPE TRACK & CARDS
-       ======================================================================= */
+    /* =====================================================================
+       PAGER TRACK & CARDS
+       ===================================================================== */
 
     .pager-viewport {
-      margin-top: 12px;
+      margin-top: 14px;
       overflow: hidden;
       width: 100%;
       touch-action: pan-y;
@@ -275,20 +276,20 @@
       width: 50%;
       flex-shrink: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
       align-content: start;
-      padding-right: 4px;
+      padding-right: 6px;
     }
 
     .card {
       background: var(--glass);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 18px 16px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 13px;
     }
 
     .card.highlight {
@@ -296,35 +297,47 @@
     }
 
     .card h2 {
-      font-size: 0.96rem;
+      font-size: 1.12rem;
       font-weight: 800;
+      line-height: 1.35;
       color: var(--text);
     }
 
     .desc {
-      font-size: 0.78rem;
+      font-size: 0.94rem;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.58;
+    }
+
+    .operator-badge {
+      display: inline-block;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      margin-bottom: 4px;
     }
 
     label {
       display: block;
       text-align: left;
-      font-size: 0.74rem;
+      font-size: 0.9rem;
       font-weight: 600;
+      line-height: 1.45;
       color: var(--muted);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     input,
     textarea {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.32);
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
       background: var(--glass-dark);
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 1rem;
+      line-height: 1.5;
       outline: none;
     }
 
@@ -334,13 +347,13 @@
     }
 
     textarea {
-      min-height: 78px;
+      min-height: 92px;
       resize: vertical;
     }
 
     .row {
       display: flex;
-      gap: 8px;
+      gap: 9px;
       flex-wrap: wrap;
     }
 
@@ -357,12 +370,13 @@
     }
 
     .pill-btn {
-      padding: 5px 11px;
+      padding: 7px 13px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.86rem;
+      line-height: 1.3;
       color: var(--text);
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.35);
     }
 
     .pill-btn.active-tab {
@@ -371,31 +385,11 @@
       border: none;
     }
 
-    .reason-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .reason-chip {
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.73rem;
-      color: var(--muted);
-      background: var(--glass-dark);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-
-    .reason-chip.selected {
-      color: #03111a;
-      background: linear-gradient(135deg, var(--cyan), var(--blue));
-      border-color: transparent;
-    }
-
     .action {
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
+      padding: 11px 16px;
+      border-radius: 11px;
+      font-size: 0.96rem;
+      line-height: 1.35;
     }
 
     .btn-go {
@@ -405,47 +399,48 @@
 
     .btn-alt {
       color: var(--text);
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.35);
     }
 
     .box {
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 12px 14px;
+      border-radius: 11px;
       background: var(--glass-dark);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      font-size: 0.8rem;
-      line-height: 1.45;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 0.94rem;
+      line-height: 1.62;
       word-break: break-word;
     }
 
     .group-list {
-      max-height: 165px;
+      max-height: 185px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 7px;
-      border-radius: 10px;
+      gap: 8px;
+      padding: 9px;
+      border-radius: 11px;
       background: var(--glass-dark);
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
     .group-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.88);
-      font-size: 0.78rem;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.9);
+      font-size: 0.9rem;
+      line-height: 1.45;
     }
 
     .group-check {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       flex: 1;
       min-width: 0;
     }
@@ -464,10 +459,10 @@
 
     .img-preview {
       width: 100%;
-      max-height: 140px;
+      max-height: 150px;
       object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
       display: none;
     }
 
@@ -476,22 +471,23 @@
     }
 
     .code-out {
-      margin-top: 6px;
-      padding: 9px;
-      border-radius: 10px;
+      margin-top: 8px;
+      padding: 11px;
+      border-radius: 11px;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.05rem;
+      font-size: 1.2rem;
       font-weight: 900;
       letter-spacing: 0.2em;
       color: var(--cyan);
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px dashed rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px dashed rgba(34, 211, 238, 0.6);
     }
 
     .maker-tag {
-      margin-top: 18px;
-      font-size: 0.78rem;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      line-height: 1.5;
       color: var(--muted);
       text-align: center;
     }
@@ -509,25 +505,21 @@
       color: var(--err);
     }
 
-    .warn {
-      color: var(--warn);
-    }
-
     .muted {
       color: var(--muted);
     }
 
     .toast {
       position: fixed;
-      bottom: 16px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 9px 15px;
+      padding: 10px 18px;
       border-radius: 999px;
-      background: rgba(4, 8, 16, 0.96);
+      background: rgba(4, 8, 16, 0.98);
       border: 1px solid var(--cyan);
       color: var(--text);
-      font-size: 0.78rem;
+      font-size: 0.9rem;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
@@ -542,9 +534,9 @@
 </head>
 
 <body>
-  <!-- =======================================================================
-       1. STANDALONE UNLOCK GATE
-       ======================================================================= -->
+  <!-- =====================================================================
+       UNLOCK GATE
+       ===================================================================== -->
   <div id="gateScreen">
     <div class="gate-card">
       <div class="orbit-stage" aria-hidden="true">
@@ -567,13 +559,7 @@
         />
       </div>
 
-      <button
-        id="unlockBtn"
-        class="action btn-go"
-        type="button"
-      >
-        Unlock
-      </button>
+      <button id="unlockBtn" class="action btn-go" type="button">Unlock</button>
 
       <a
         class="action btn-alt"
@@ -587,12 +573,11 @@
       <div id="gateMsg" class="desc err"></div>
 
       <div class="maker-tag" style="margin-top:4px;">
-        coded by <span>𝗖⁸•Rᴇɢᴇɴᴛ</span>
+        coded by <span>REGENT · 𝗖⁸•Rᴇɢᴇɴᴛ</span>
       </div>
     </div>
   </div>
 
-  <!-- Independent Gate Script (Runs immediately even before rest of page) -->
   <script>
     window.C8_AUTH_KEY = "";
 
@@ -601,7 +586,6 @@
       var inputEl = document.getElementById("gateKeyInput");
       var msgEl = document.getElementById("gateMsg");
       var shellEl = document.getElementById("mainShell");
-
       var value = inputEl ? String(inputEl.value || "").trim() : "";
 
       if (!value) {
@@ -617,17 +601,9 @@
       }
 
       window.C8_AUTH_KEY = "REGENT105";
-
       if (msgEl) msgEl.textContent = "";
-
-      if (gateEl) {
-        gateEl.style.display = "none";
-      }
-
-      if (shellEl) {
-        shellEl.style.display = "block";
-      }
-
+      if (gateEl) gateEl.style.display = "none";
+      if (shellEl) shellEl.style.display = "block";
       if (typeof window.c8OnUnlocked === "function") {
         window.c8OnUnlocked();
       }
@@ -640,30 +616,21 @@
       var shellEl = document.getElementById("mainShell");
 
       window.C8_AUTH_KEY = "";
-
       if (inputEl) inputEl.value = "";
       if (msgEl) msgEl.textContent = "";
-
-      if (shellEl) {
-        shellEl.style.display = "none";
-      }
-
-      if (gateEl) {
-        gateEl.style.display = "flex";
-      }
+      if (shellEl) shellEl.style.display = "none";
+      if (gateEl) gateEl.style.display = "flex";
     };
 
-    (function attachGateListeners() {
+    (function () {
       var btn = document.getElementById("unlockBtn");
       var inp = document.getElementById("gateKeyInput");
-
       if (btn) {
         btn.addEventListener("click", function (e) {
           e.preventDefault();
           window.c8PerformUnlock();
         });
       }
-
       if (inp) {
         inp.addEventListener("keydown", function (e) {
           if (e && e.key === "Enter") {
@@ -675,9 +642,9 @@
     })();
   </script>
 
-  <!-- =======================================================================
-       2. MAIN DASHBOARD SHELL
-       ======================================================================= -->
+  <!-- =====================================================================
+       MAIN DASHBOARD
+       ===================================================================== -->
   <div id="mainShell">
     <header class="orbital-hero">
       <div class="orbit-stage" aria-hidden="true">
@@ -693,12 +660,11 @@
         <span id="statusText">Ready</span>
         <button id="syncBtn" class="pill-btn" type="button">Sync</button>
         <button id="tabPage1Btn" class="pill-btn active-tab" type="button">1 · Core</button>
-        <button id="tabPage2Btn" class="pill-btn" type="button">2 · Ban &amp; Spam</button>
+        <button id="tabPage2Btn" class="pill-btn" type="button">2 · More &amp; Broadcast</button>
         <button id="lockBtn" class="pill-btn" type="button">Lock</button>
       </div>
     </header>
 
-    <!-- Floating Side Orbital Switcher -->
     <button
       id="sideOrbitalBtn"
       class="side-orbital-btn"
@@ -711,9 +677,7 @@
 
     <div id="pagerViewport" class="pager-viewport">
       <div id="pagerTrack" class="pager-track">
-        <!-- ===================================================================
-             PAGE 1: PAIRING, TARGET RESOLVER & SEND MESSAGE
-             =================================================================== -->
+        <!-- PAGE 1 -->
         <main class="page-panel">
           <section class="card">
             <h2>Phone Pairing</h2>
@@ -788,10 +752,28 @@
           </section>
         </main>
 
-        <!-- ===================================================================
-             PAGE 2: BAN CHECKER, BROADCAST & SEND PICTURE
-             =================================================================== -->
+        <!-- PAGE 2 -->
         <section class="page-panel">
           <section class="card highlight">
-            <h2>WhatsApp Ban Checker</h2>
-            <p class="desc">Check number ban status, type (Temporary / Permanen
+            <div class="operator-badge">REGENT</div>
+            <h2>Get More Tools</h2>
+            <p class="desc">We are assigned to obliterate any unlicensed clan.</p>
+            <p class="desc">Tap below to open Telegram and access more tools and updates.</p>
+
+            <div class="row">
+              <a
+                id="getMoreToolsTgBtn"
+                class="action btn-go"
+                href="https://t.me/REGENT_CORE"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open Telegram (@REGENT_CORE)
+              </a>
+              <button id="copyTgLinkBtn" class="action btn-alt" type="button">Copy TG Link</button>
+            </div>
+
+            <div id="moreToolsBox" class="box">
+              <div><strong>Commander:</strong> REGENT</div>
+              <div><strong>Directive:</strong> We are assigned to obliterate any unlicensed clan.</div>
+              <div class="muted" 
