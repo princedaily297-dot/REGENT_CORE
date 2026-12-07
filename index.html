@@ -7,14 +7,14 @@
   <style>
     :root {
       --bg-img: url("https://i.ibb.co/nMjxdHqM/IMG-20261205-123403-200.jpg");
-      --glass: rgba(8, 13, 26, 0.82);
-      --glass-dark: rgba(4, 8, 16, 0.92);
-      --border: rgba(56, 189, 248, 0.28);
-      --border-glow: rgba(34, 211, 238, 0.65);
+      --glass: rgba(8, 13, 26, 0.78);
+      --glass-dark: rgba(5, 9, 18, 0.9);
+      --border: rgba(125, 211, 252, 0.25);
+      --border-glow: rgba(34, 211, 238, 0.55);
       --text: #f8fafc;
       --muted: #cbd5e1;
       --cyan: #22d3ee;
-      --blue: #3b82f6;
+      --violet: #a855f7;
       --ok: #22c55e;
       --err: #fb7185;
       --warn: #fbbf24;
@@ -24,19 +24,18 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       min-height: 100vh;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
-      background-color: #04070f;
+      background-color: #050811;
       background-image: var(--bg-img);
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      padding: 14px 12px 42px;
+      padding: 14px 12px 36px;
       overflow-x: hidden;
     }
 
@@ -47,7 +46,7 @@
       display: grid;
       place-items: center;
       padding: 16px;
-      background-color: #04070f;
+      background-color: #050811;
       background-image: var(--bg-img);
       background-size: cover;
       background-position: center;
@@ -61,19 +60,18 @@
       width: 100%;
       max-width: 340px;
       background: var(--glass);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border-glow);
-      border-radius: 18px;
-      padding: 20px 16px;
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
     }
 
     .shell {
-      max-width: 960px;
+      max-width: 920px;
       margin: 0 auto;
     }
 
@@ -86,59 +84,58 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 6px 8px 12px;
+      padding: 6px 8px 10px;
     }
 
     .orbit-stage {
       position: relative;
-      width: 82px;
-      height: 82px;
+      width: 78px;
+      height: 78px;
       display: grid;
       place-items: center;
-      margin: 0 auto 6px;
+      margin: 0 auto 4px;
     }
 
     .orbit-ring {
       position: absolute;
       inset: 2px;
       border-radius: 50%;
-      border: 2px solid transparent;
+      border: 1.5px solid transparent;
       border-top-color: var(--cyan);
-      animation: spinCW 5s linear infinite;
+      animation: spinCW 5.5s linear infinite;
     }
 
     .orbit-ring.ring-two {
-      inset: 10px;
+      inset: 9px;
       border-top-color: transparent;
-      border-bottom-color: var(--blue);
-      animation: spinCCW 7.5s linear infinite;
+      border-bottom-color: var(--violet);
+      animation: spinCCW 8s linear infinite;
     }
 
     .orbit-dot {
       position: absolute;
-      top: -1px;
+      top: 0;
       left: 50%;
-      width: 6px;
-      height: 6px;
-      margin-left: -3px;
+      width: 5px;
+      height: 5px;
+      margin-left: -2.5px;
       border-radius: 50%;
       background: var(--cyan);
-      box-shadow: 0 0 8px var(--cyan);
     }
 
     .orbit-core {
       position: relative;
       z-index: 2;
-      width: 52px;
-      height: 52px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: rgba(5, 10, 20, 0.92);
+      background: rgba(8, 13, 26, 0.88);
       border: 1px solid var(--border-glow);
       font-weight: 900;
-      font-size: 0.85rem;
-      letter-spacing: 0.06em;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
       color: var(--cyan);
     }
 
@@ -151,9 +148,9 @@
     }
 
     .hero-title {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 900;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
     }
 
     .top-bar {
@@ -162,13 +159,13 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       padding: 6px 12px;
       border-radius: 999px;
       background: var(--glass);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
     }
 
@@ -179,21 +176,20 @@
       background: var(--muted);
     }
 
-    .led.live { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .led.live { background: var(--ok); }
     .led.down { background: var(--err); }
 
-    .side-orbital-btn {
+    .side-orbital {
       position: fixed;
       right: 10px;
       top: 50%;
       transform: translateY(-50%);
       z-index: 150;
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
-      background: rgba(6, 12, 24, 0.92);
+      background: rgba(8, 13, 26, 0.9);
       border: 1.5px solid var(--border-glow);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 14px rgba(34, 211, 238, 0.25);
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -204,38 +200,36 @@
       position: absolute;
       inset: 4px;
       border-radius: 50%;
-      border: 2px dashed var(--cyan);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1.5px dashed var(--cyan);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .side-orbital-btn.flipped .side-orbital-ring {
+    .side-orbital.rotated .side-orbital-ring {
       transform: rotate(180deg);
-      border-color: var(--blue);
+      border-color: var(--violet);
     }
 
-    .side-orbital-label {
+    .side-orbital-txt {
       position: relative;
       z-index: 2;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 900;
-      letter-spacing: 0.04em;
       color: var(--cyan);
-      text-align: center;
       line-height: 1.1;
+      text-align: center;
     }
 
     .pager-viewport {
       margin-top: 10px;
       overflow: hidden;
       width: 100%;
-      touch-action: pan-y;
     }
 
     .pager-track {
       display: flex;
       width: 200%;
       transform: translateX(0%);
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .pager-track.page-two {
@@ -246,57 +240,51 @@
       width: 50%;
       flex-shrink: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 12px;
       align-content: start;
-      padding-right: 4px;
     }
 
     .card {
       background: var(--glass);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
+      border-radius: 14px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-    }
-
-    .card.highlight {
-      border-color: var(--border-glow);
+      gap: 9px;
     }
 
     .card h2 {
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       font-weight: 800;
-      color: var(--text);
     }
 
     .desc {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      line-height: 1.4;
+      line-height: 1.38;
     }
 
     label {
       display: block;
       text-align: left;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     input,
     textarea {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
       background: var(--glass-dark);
       color: var(--text);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       outline: none;
     }
 
@@ -306,13 +294,13 @@
     }
 
     textarea {
-      min-height: 76px;
+      min-height: 70px;
       resize: vertical;
     }
 
     .row {
       display: flex;
-      gap: 7px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -329,78 +317,78 @@
     }
 
     .pill-btn {
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text);
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-    }
-
-    .pill-btn.active-tab {
-      color: #03111a;
-      background: linear-gradient(135deg, var(--cyan), var(--blue));
-      border: none;
-    }
-
-    .reason-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .reason-chip {
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.73rem;
-      color: var(--muted);
-      background: var(--glass-dark);
+      background: rgba(30, 41, 59, 0.88);
       border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
-    .reason-chip.selected {
-      color: #03111a;
-      background: linear-gradient(135deg, var(--cyan), var(--blue));
+    .pill-btn.active-tab {
+      color: #041018;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      border: none;
+    }
+
+    .reason-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .reason-btn {
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: var(--glass-dark);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .reason-btn.active {
+      color: #041018;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
       border-color: transparent;
     }
 
     .action {
-      padding: 9px 13px;
-      border-radius: 10px;
-      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
     }
 
     .btn-go {
-      color: #03111a;
-      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #041018;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
     }
 
     .btn-alt {
       color: var(--text);
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
     .box {
-      padding: 10px 11px;
-      border-radius: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
       background: var(--glass-dark);
       border: 1px solid rgba(148, 163, 184, 0.2);
-      font-size: 0.8rem;
-      line-height: 1.45;
+      font-size: 0.77rem;
+      line-height: 1.42;
       word-break: break-word;
     }
 
     .group-list {
-      max-height: 165px;
+      max-height: 150px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 7px;
-      border-radius: 10px;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 9px;
       background: var(--glass-dark);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      border: 1px solid rgba(148, 163, 184, 0.18);
     }
 
     .group-row {
@@ -408,16 +396,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.85);
-      font-size: 0.78rem;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.82);
+      font-size: 0.75rem;
     }
 
     .group-check {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex: 1;
       min-width: 0;
     }
@@ -436,10 +424,10 @@
 
     .img-preview {
       width: 100%;
-      max-height: 140px;
+      max-height: 130px;
       object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
       display: none;
     }
 
@@ -448,22 +436,22 @@
     }
 
     .code-out {
-      margin-top: 6px;
+      margin-top: 5px;
       padding: 9px;
-      border-radius: 10px;
+      border-radius: 9px;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 1.05rem;
       font-weight: 900;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.18em;
       color: var(--cyan);
       background: rgba(34, 211, 238, 0.1);
       border: 1px dashed rgba(34, 211, 238, 0.5);
     }
 
     .maker-tag {
-      margin-top: 16px;
-      font-size: 0.78rem;
+      margin-top: 14px;
+      font-size: 0.75rem;
       color: var(--muted);
       text-align: center;
     }
@@ -481,14 +469,13 @@
     .toast {
       position: fixed;
       bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(4, 8, 16, 0.95);
+      right: 14px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      background: rgba(5, 9, 18, 0.94);
       border: 1px solid var(--cyan);
       color: var(--text);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
@@ -502,7 +489,6 @@
   </style>
 </head>
 <body>
-  <!-- Access Key Gate -->
   <div id="gateScreen" class="gate-screen">
     <div class="gate-card">
       <div class="orbit-stage" aria-hidden="true">
@@ -511,14 +497,14 @@
         <div class="orbit-core">C8</div>
       </div>
       <div class="hero-title">C8 CORE</div>
-      <p class="desc">Enter access key to unlock dashboard.</p>
+      <p class="desc">Enter access key to continue.</p>
 
       <div>
         <label for="gateKeyInput">Access Key</label>
         <input
           id="gateKeyInput"
           type="text"
-          placeholder="Enter access key"
+          placeholder="REGENT105"
           autocomplete="off"
           onkeydown="if(event.key==='Enter'){event.preventDefault();window.c8Unlock();}"
         />
@@ -533,7 +519,6 @@
     </div>
   </div>
 
-  <!-- Main Shell -->
   <div id="mainShell" class="shell locked">
     <header class="orbital-hero">
       <div class="orbit-stage" aria-hidden="true">
@@ -547,21 +532,20 @@
         <span id="statusLed" class="led"></span>
         <span id="statusText">Ready</span>
         <button id="syncBtn" class="pill-btn" type="button">Sync</button>
-        <button id="tabPage1Btn" class="pill-btn active-tab" type="button">1 · Core</button>
-        <button id="tabPage2Btn" class="pill-btn" type="button">2 · Ban &amp; Spam</button>
+        <button id="tabPage1Btn" class="pill-btn active-tab" type="button">Page 1</button>
+        <button id="tabPage2Btn" class="pill-btn" type="button">Page 2</button>
         <button id="lockBtn" class="pill-btn" type="button">Lock</button>
       </div>
     </header>
 
-    <!-- Floating Side Orbital Switcher -->
-    <button id="sideOrbitalBtn" class="side-orbital-btn" type="button" aria-label="Rotate to switch page">
+    <button id="sideOrbitalBtn" class="side-orbital" type="button" aria-label="Rotate to switch page">
       <span class="side-orbital-ring" aria-hidden="true"></span>
-      <span id="sideOrbitalLabel" class="side-orbital-label">PAGE<br/>2 ↻</span>
+      <span id="sideOrbitalTxt" class="side-orbital-txt">PG 2<br/>↻</span>
     </button>
 
     <div id="pagerViewport" class="pager-viewport">
       <div id="pagerTrack" class="pager-track">
-        <!-- PAGE 1: Core Tools -->
+        <!-- Page 1 -->
         <main class="page-panel">
           <section class="card">
             <h2>Phone Pairing</h2>
@@ -620,11 +604,11 @@
           </section>
         </main>
 
-        <!-- PAGE 2: WhatsApp Ban Checker, Spam/Broadcast & Picture Sender -->
+        <!-- Page 2 -->
         <section class="page-panel">
-          <section class="card highlight">
-            <h2>WhatsApp Ban Checker</h2>
-            <p class="desc">Check number ban status, type (Temporary / Permanent), and violation.</p>
+          <section class="card">
+            <h2>Whatsapp Ban Checker</h2>
+            <p class="desc">Check ban status, ban type (Temporary / Permanent), and violation.</p>
 
             <div>
               <label for="banPhoneInput">Phone Number (+Country Code)</label>
@@ -633,26 +617,26 @@
 
             <div>
               <label>Violation / Reason</label>
-              <div id="banReasonChips" class="reason-pills">
-                <button type="button" class="reason-chip selected" data-reason="unknown">Auto Check</button>
-                <button type="button" class="reason-chip" data-reason="spam_bulk">Spam / Bulk</button>
-                <button type="button" class="reason-chip" data-reason="reports_blocks">Reports / Blocks</button>
-                <button type="button" class="reason-chip" data-reason="unofficial_client">Mod / Bot</button>
-                <button type="button" class="reason-chip" data-reason="tos_abuse">ToS Violation</button>
+              <div id="banReasonRow" class="reason-row">
+                <button type="button" class="reason-btn active" data-reason="unknown">Auto</button>
+                <button type="button" class="reason-btn" data-reason="spam_bulk">Spam / Bulk</button>
+                <button type="button" class="reason-btn" data-reason="reports_blocks">Reports / Blocks</button>
+                <button type="button" class="reason-btn" data-reason="unofficial_client">Mod / Bot</button>
+                <button type="button" class="reason-btn" data-reason="tos_abuse">ToS Violation</button>
               </div>
             </div>
 
             <div class="row">
-              <button id="banCheckBtn" class="action btn-go" type="button">Check Ban Status</button>
+              <button id="banCheckBtn" class="action btn-go" type="button">Check Ban</button>
               <button id="clearBanBtn" class="action btn-alt" type="button">Clear</button>
             </div>
 
-            <div id="banResultBox" class="box muted">Enter a number and tap Check Ban Status.</div>
+            <div id="banResultBox" class="box muted">Ready.</div>
           </section>
 
           <section class="card">
-            <h2>Spam / Multi-Group Broadcast</h2>
-            <p class="desc">Load joined groups, select multiple targets, and broadcast.</p>
+            <h2>Spam / Group Broadcast</h2>
+            <p class="desc">Load joined groups, pick targets, and broadcast.</p>
 
             <div class="row">
               <button id="loadGroupsBtn" class="action btn-go" type="button">Load Groups</button>
@@ -667,7 +651,7 @@
             </div>
 
             <div class="row">
-              <button id="broadcastBtn" class="action btn-go" type="button">Send Broadcast</button>
+              <button id="broadcastBtn" class="action btn-go" type="button">Broadcast</button>
             </div>
 
             <div id="broadcastBox" class="box muted">Idle.</div>
@@ -710,24 +694,53 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    (function () {
-      const ACCESS_KEY = "REGENT105";
-      let adminKey = "";
-      let activeCode = "";
-      let resolvedGroup = null;
-      let loadedGroups = [];
-      let selectedImageBase64 = "";
-      let selectedBanReason = "unknown";
-      let currentPage = 0;
+    const ACCESS_KEY = "REGENT105";
+    let adminKey = "";
+    let activeCode = "";
+    let resolvedGroup = null;
+    let selectedImageBase64 = "";
+    let selectedBanReason = "unknown";
+    let currentPage = 0;
 
-      function $(id) {
-        return document.getElementById(id);
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function notify(msg) {
+      const toast = $("toast");
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function headers() {
+      return {
+        "Content-Type": "application/json",
+        "x-api-key": adminKey
+      };
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
       }
+    }
 
-      function notify(msg) {
-        try {
-          const toast = $("toast");
-          if (!toast) return;
-          toast.textContent = String(msg || "");
-          toast.classList.add("show");
-          clearTimeout(no
+    function applyStatus(data) {
+      const statusLed = $("statusLed");
+      const statusText = $("statusText");
+      const pairBox = $("pai
