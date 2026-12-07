@@ -8,10 +8,10 @@
   <style>
     :root {
       --bg-img: url("https://i.ibb.co/nMjxdHqM/IMG-20261205-123403-200.jpg");
-      --glass: rgba(8, 13, 26, 0.82);
-      --glass-dark: rgba(4, 8, 16, 0.92);
-      --border: rgba(56, 189, 248, 0.28);
-      --border-glow: rgba(34, 211, 238, 0.65);
+      --glass: rgba(8, 13, 26, 0.84);
+      --glass-dark: rgba(4, 8, 16, 0.94);
+      --border: rgba(56, 189, 248, 0.3);
+      --border-glow: rgba(34, 211, 238, 0.7);
       --text: #f8fafc;
       --muted: #cbd5e1;
       --cyan: #22d3ee;
@@ -41,14 +41,14 @@
       overflow-x: hidden;
     }
 
-    /* =========================================
-       UNLOCK GATE SCREEN STYLES
-       ========================================= */
+    /* =====================================================================
+       GATE OVERLAY
+       ===================================================================== */
 
-    .gate-screen {
+    #gateScreen {
       position: fixed;
       inset: 0;
-      z-index: 200;
+      z-index: 999;
       display: grid;
       place-items: center;
       padding: 20px;
@@ -58,15 +58,12 @@
       background-position: center;
     }
 
-    .gate-screen.hidden {
-      display: none !important;
-    }
-
     .gate-card {
+      position: relative;
+      z-index: 1000;
       width: 100%;
       max-width: 360px;
       background: var(--glass);
-      backdrop-filter: blur(14px);
       border: 1px solid var(--border-glow);
       border-radius: 18px;
       padding: 24px 20px;
@@ -74,20 +71,17 @@
       flex-direction: column;
       gap: 14px;
       text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.7);
     }
 
-    /* =========================================
-       MAIN DASHBOARD SHELL STYLES
-       ========================================= */
+    /* =====================================================================
+       MAIN SHELL
+       ===================================================================== */
 
-    .shell {
+    #mainShell {
+      display: none;
       max-width: 980px;
       margin: 0 auto;
-    }
-
-    .shell.locked {
-      display: none !important;
     }
 
     .orbital-hero {
@@ -143,7 +137,7 @@
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: rgba(5, 10, 20, 0.92);
+      background: rgba(5, 10, 20, 0.94);
       border: 1px solid var(--border-glow);
       font-weight: 900;
       font-size: 0.85rem;
@@ -179,7 +173,6 @@
       padding: 7px 14px;
       border-radius: 999px;
       background: var(--glass);
-      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       font-size: 0.78rem;
       font-weight: 600;
@@ -210,7 +203,7 @@
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      background: rgba(6, 12, 24, 0.92);
+      background: rgba(6, 12, 24, 0.94);
       border: 1.5px solid var(--border-glow);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 14px rgba(34, 211, 238, 0.25);
       display: grid;
@@ -273,7 +266,6 @@
 
     .card {
       background: var(--glass);
-      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
@@ -312,7 +304,7 @@
       width: 100%;
       padding: 11px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      border: 1px solid rgba(148, 163, 184, 0.3);
       background: var(--glass-dark);
       color: var(--text);
       font-size: 0.9rem;
@@ -352,8 +344,8 @@
       border-radius: 999px;
       font-size: 0.74rem;
       color: var(--text);
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.3);
     }
 
     .pill-btn.active-tab {
@@ -396,15 +388,15 @@
 
     .btn-alt {
       color: var(--text);
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.3);
     }
 
     .box {
       padding: 10px 12px;
       border-radius: 10px;
       background: var(--glass-dark);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      border: 1px solid rgba(148, 163, 184, 0.22);
       font-size: 0.8rem;
       line-height: 1.45;
       word-break: break-word;
@@ -419,7 +411,7 @@
       padding: 7px;
       border-radius: 10px;
       background: var(--glass-dark);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      border: 1px solid rgba(148, 163, 184, 0.22);
     }
 
     .group-row {
@@ -429,7 +421,7 @@
       gap: 8px;
       padding: 6px 8px;
       border-radius: 8px;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       font-size: 0.78rem;
     }
 
@@ -476,8 +468,8 @@
       font-weight: 900;
       letter-spacing: 0.2em;
       color: var(--cyan);
-      background: rgba(34, 211, 238, 0.1);
-      border: 1px dashed rgba(34, 211, 238, 0.5);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px dashed rgba(34, 211, 238, 0.55);
     }
 
     .maker-tag {
@@ -515,7 +507,7 @@
       transform: translateX(-50%);
       padding: 9px 15px;
       border-radius: 999px;
-      background: rgba(4, 8, 16, 0.95);
+      background: rgba(4, 8, 16, 0.96);
       border: 1px solid var(--cyan);
       color: var(--text);
       font-size: 0.78rem;
@@ -523,7 +515,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 250;
+      z-index: 2500;
     }
 
     .toast.show {
@@ -533,10 +525,10 @@
 </head>
 
 <body>
-  <!-- =========================================
-       UNLOCK GATE SCREEN
-       ========================================= -->
-  <div id="gateScreen" class="gate-screen">
+  <!-- =====================================================================
+       UNLOCK GATE
+       ===================================================================== -->
+  <div id="gateScreen" role="dialog" aria-modal="true" aria-label="Access Key Unlock">
     <div class="gate-card">
       <div class="orbit-stage" aria-hidden="true">
         <div class="orbit-ring"><span class="orbit-dot"></span></div>
@@ -555,7 +547,6 @@
           type="password"
           placeholder="Enter access key"
           autocomplete="off"
-          onkeydown="if (event && event.key === 'Enter') { event.preventDefault(); window.unlockGate(); }"
         />
       </div>
 
@@ -563,7 +554,6 @@
         id="unlockBtn"
         class="action btn-go"
         type="button"
-        onclick="window.unlockGate()"
       >
         Unlock
       </button>
@@ -585,10 +575,10 @@
     </div>
   </div>
 
-  <!-- =========================================
-       MAIN DASHBOARD SHELL
-       ========================================= -->
-  <div id="mainShell" class="shell locked" style="display:none;">
+  <!-- =====================================================================
+       MAIN DASHBOARD
+       ===================================================================== -->
+  <div id="mainShell">
     <header class="orbital-hero">
       <div class="orbit-stage" aria-hidden="true">
         <div class="orbit-ring"><span class="orbit-dot"></span></div>
@@ -604,11 +594,10 @@
         <button id="syncBtn" class="pill-btn" type="button">Sync</button>
         <button id="tabPage1Btn" class="pill-btn active-tab" type="button">1 · Core</button>
         <button id="tabPage2Btn" class="pill-btn" type="button">2 · Ban &amp; Spam</button>
-        <button id="lockBtn" class="pill-btn" type="button" onclick="window.lockGate()">Lock</button>
+        <button id="lockBtn" class="pill-btn" type="button">Lock</button>
       </div>
     </header>
 
-    <!-- Floating Side Orbital Switcher -->
     <button
       id="sideOrbitalBtn"
       class="side-orbital-btn"
@@ -621,7 +610,7 @@
 
     <div id="pagerViewport" class="pager-viewport">
       <div id="pagerTrack" class="pager-track">
-        <!-- PAGE 1: Core Tools -->
+        <!-- PAGE 1 -->
         <main class="page-panel">
           <section class="card">
             <h2>Phone Pairing</h2>
@@ -696,7 +685,7 @@
           </section>
         </main>
 
-        <!-- PAGE 2: Ban Checker, Broadcast & Picture Sender -->
+        <!-- PAGE 2 -->
         <section class="page-panel">
           <section class="card highlight">
             <h2>WhatsApp Ban Checker</h2>
@@ -770,4 +759,11 @@
             </div>
 
             <div>
-              <label for="pi
+              <label for="picFileInput">Choose Picture</label>
+              <input id="picFileInput" type="file" accept="image/*" />
+            </div>
+
+            <img id="picPreview" class="img-preview" alt="Preview" />
+
+            <div>
+              <label for="picCap
